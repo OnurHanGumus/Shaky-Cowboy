@@ -14,12 +14,12 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_FogMode: 3
+  m_Fog: 1
+  m_FogColor: {r: 0.9529412, g: 0.7764706, b: 0.5882353, a: 1}
+  m_FogMode: 1
   m_FogDensity: 0.01
-  m_LinearFogStart: 0
-  m_LinearFogEnd: 300
+  m_LinearFogStart: 19
+  m_LinearFogEnd: 148
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
@@ -6736,17 +6736,17 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
-  m_Intensity: 1
+  m_Color: {r: 1, g: 0.90588236, b: 0.7607843, a: 1}
+  m_Intensity: 1.22
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.438
+    m_Strength: 0.73
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -6799,13 +6799,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 548775786}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.29261872, y: 0.41448808, z: -0.14271969, w: 0.8498265}
   m_LocalPosition: {x: 2.6057715, y: -3.6851711, z: -17.257622}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2025555388}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 38, y: 52, z: 0}
 --- !u!114 &548775789
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28353,6 +28353,12 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 7f17666744d745a419b1c333a93639c4, type: 2}
   - {fileID: 2100000, guid: ee791ac75e7bb2749b857053a876f79c, type: 2}
   - {fileID: 2100000, guid: ee2e2d984aa785a4797d9bfd3be1a4ce, type: 2}
+  keyLight: {fileID: 548775787}
+  street: {fileID: 1296271953}
+  desert: {fileID: 1881644721}
+  player: {fileID: 1961563343}
+  sceneryShader: {fileID: 4800000, guid: cd161857655c29148a570cd3ee1c8034, type: 3}
+  sandShader: {fileID: 4800000, guid: fe79a36c439b1d542bff50cd58fe40ac, type: 3}
 --- !u!4 &1828292853
 Transform:
   m_ObjectHideFlags: 0
@@ -30395,6 +30401,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!4 &1961563343 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8549495318211459234, guid: a865b51e48b6f2c45b965a2ac6bd888c, type: 3}
+  m_PrefabInstance: {fileID: 6846344405611933640}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1962011969 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6589753787125572050, guid: 25608b6f11a150d4cb12f1d7bf6549f1, type: 3}

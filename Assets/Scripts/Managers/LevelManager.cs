@@ -145,6 +145,7 @@ namespace Managers
             GameObject levelDesign = Container.InstantiatePrefabResource("LevelDesign/" + 1.ToString()); /*episodeFactory.Create().gameObject;*/
             levelDesign.transform.parent = levelHolder.transform;
             levelDesign.transform.localPosition = Vector3.zero;
+            LevelSignals.onLevelLoaded?.Invoke(level);
 
         }
 
