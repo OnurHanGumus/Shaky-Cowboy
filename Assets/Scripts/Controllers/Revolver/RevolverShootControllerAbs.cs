@@ -41,6 +41,7 @@ public abstract class RevolverShootControllerAbs : MonoBehaviour
     #region Properties
     public int AmmoCapacity { get; set; } = 3;
     public int CurrentBulletCount { get; set; } = 3;
+    protected abstract float DamageMultiplier { get; }
     #endregion
     #endregion
     private void Awake()
@@ -64,6 +65,8 @@ public abstract class RevolverShootControllerAbs : MonoBehaviour
         GameObject bullet = _poolSignals.onGetObject?.Invoke(PoolEnums.Bullet, transform.position);
         bullet.transform.position = bulletPointTransform.position;
         bullet.transform.eulerAngles = transform.eulerAngles;
+        // A pooled bullet can change shooters between uses.
+        bullet.GetComponent<BulletPhysicsController>().DamageMultiplier = DamageMultiplier;
         bullet.SetActive(true);
 
         smokeParicle.Play();

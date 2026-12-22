@@ -20,6 +20,7 @@ public class RevolverShootControllerEnemy: RevolverShootControllerAbs, IGun
     #region Private Variables
     #endregion
     #region Properties
+    protected override float DamageMultiplier => _settings.DamageMultiplier;
     #endregion
     #endregion
     #region Event Subscription

@@ -84,7 +84,7 @@ class StorePanelController : MonoBehaviour
         levelSelectPanel.DOFade(1, 0.2f);
         levelSelectPanel.blocksRaycasts = true;
         upgradesPanel.blocksRaycasts = false;
-        int level = _loadCommand.OnLoadGameData<int>(SaveDataEnums.Level);
+        int level = Mathf.Max(1, _loadCommand.OnLoadGameData<int>(SaveDataEnums.Level));
         for (int i = 0; i < buttons.Count; i++)
         {
             if (i<level)

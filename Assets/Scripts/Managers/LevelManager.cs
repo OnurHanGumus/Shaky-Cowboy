@@ -34,9 +34,9 @@ namespace Managers
 
         #region Private Variables
 
-        private int _reachedMaksimumLevelId;
+        private int _highestUnlockedLevel;
         private int _currentLevelId;
-        private int _currentModdedLevel = 0;
+        private int _levelCount;
 
         private int _killedEnemyCount = 0;
         private int _currentLevelEnemyCount;
@@ -53,8 +53,10 @@ namespace Managers
 
         private void Init()
         {
-            _reachedMaksimumLevelId = _loadCommand.OnLoadGameData<int>(SaveDataEnums.Level) + 1;
-            _currentLevelId = _reachedMaksimumLevelId;
+            _levelCount = Resources.LoadAll<GameObject>("Levels").Length;
+            // Existing saves store the highest unlocked level, not the last completed one.
+            _highestUnlockedLevel = Mathf.Max(1, _loadCommand.OnLoadGameData<int>(SaveDataEnums.Level));
+            _currentLevelId = _highestUnlockedLevel;
         }
 
         #region Event Subscription
@@ -69,7 +71,7 @@ namespace Managers
             CoreGameSignals.onNextLevel += OnNextLevel;
             CoreGameSignals.onRestart += OnRestartLevel;
             LevelSignals.onGetLevelId += OnGetLevelId;
-            LevelSignals.onGetCurrentModdedLevel += OnGetModdedLevel;
+            LevelSignals.onGetCurrentModdedLevel += OnGetLevelId;
             LevelSignals.onEnemyArrived += OnEnemyArrived;
             LevelSignals.onEnemyDied += OnEnemyDie;
             LevelSignals.onGetLevelHolder += OnGetLevelHolder;
@@ -84,7 +86,7 @@ namespace Managers
             CoreGameSignals.onNextLevel -= OnNextLevel;
             CoreGameSignals.onRestart -= OnRestartLevel;
             LevelSignals.onGetLevelId -= OnGetLevelId;
-            LevelSignals.onGetCurrentModdedLevel -= OnGetModdedLevel;
+            LevelSignals.onGetCurrentModdedLevel -= OnGetLevelId;
             LevelSignals.onEnemyArrived -= OnEnemyArrived;
             LevelSignals.onEnemyDied -= OnEnemyDie;
             LevelSignals.onGetLevelHolder -= OnGetLevelHolder;
@@ -102,30 +104,18 @@ namespace Managers
         #endregion
         private void Start()
         {
-            OnInitializeLevel(_reachedMaksimumLevelId);
+            OnInitializeLevel();
         }
 
         private void OnNextLevel()
         {
-            if (_currentLevelId!=_reachedMaksimumLevelId)
-            {
-                _currentLevelId = _reachedMaksimumLevelId;
-            }
-            else
-            {
-                _reachedMaksimumLevelId++;
-                _currentLevelId = _reachedMaksimumLevelId;
-                _saveCommand.OnSaveData(SaveDataEnums.Level, _reachedMaksimumLevelId);
-
-            }
-            CoreGameSignals.onClearActiveLevel?.Invoke();
+            _currentLevelId = _highestUnlockedLevel;
             CoreGameSignals.onRestart?.Invoke();
         }
 
         private void OnPreviousLevelOpened(int levelId)
         {
             _currentLevelId = levelId;
-            CoreGameSignals.onClearActiveLevel?.Invoke();
             CoreGameSignals.onRestart?.Invoke();
         }
 
@@ -137,38 +127,25 @@ namespace Managers
             _currentLevelEnemyCount = 0;
             _isPlayerDead = false;
             CoreGameSignals.onLevelInitialize?.Invoke();
-            OnInitializeLevel(_currentLevelId);
+            OnInitializeLevel();
 
         }
 
         private int OnGetLevelId()
         {
-            return _currentModdedLevel;
+            // Keep progress across loops, but prefab and enemy data IDs are one-based.
+            return (_currentLevelId - 1) % _levelCount + 1;
         }
 
-        private void OnInitializeLevel(int levelId)
+        private void OnInitializeLevel()
         {
-
-            UnityEngine.Object[] Levels = Resources.LoadAll("Levels");
-            int newLevelId = levelId % Levels.Length;
-            _currentModdedLevel = newLevelId;
-            if (_currentModdedLevel == 0)
-            {
-                _currentModdedLevel = 1;
-            }
-            //levelLoader.InitializeLevel((GameObject)Levels[newLevelId], levelHolder.transform);
-            GameObject level = Container.InstantiatePrefabResource("Levels/" + (_currentModdedLevel + 1).ToString()); /*episodeFactory.Create().gameObject;*/
+            GameObject level = Container.InstantiatePrefabResource("Levels/" + OnGetLevelId());
             level.transform.parent = levelHolder.transform;
             level.transform.localPosition = Vector3.zero;
             GameObject levelDesign = Container.InstantiatePrefabResource("LevelDesign/" + 1.ToString()); /*episodeFactory.Create().gameObject;*/
             levelDesign.transform.parent = levelHolder.transform;
             levelDesign.transform.localPosition = Vector3.zero;
 
-        }
-
-        private int OnGetModdedLevel()
-        {
-            return _currentModdedLevel;
         }
 
         private void OnClearActiveLevel()
@@ -191,6 +168,12 @@ namespace Managers
             ++_killedEnemyCount;
             if (_killedEnemyCount == _currentLevelEnemyCount)
             {
+                if (_currentLevelId == _highestUnlockedLevel)
+                {
+                    _highestUnlockedLevel++;
+                    _saveCommand.OnSaveData(SaveDataEnums.Level, _highestUnlockedLevel);
+                }
+
                 CoreGameSignals.onLevelSuccessful?.Invoke();
                 LevelSignals.onLastEnemyDied?.Invoke(diedEnemy);
             }

@@ -14,7 +14,6 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
     #region Inject Variables
     [Inject] private PlayerSignals _playerSignals { get; set; }
     [Inject] private AudioSignals _audioSignals { get; set; }
-    [Inject] private PlayerSettings _playerSettings { get; set; }
     #endregion
     #region Public Variables
     #endregion
@@ -28,7 +27,7 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
 
     #endregion
     #region Properties
-
+    public float DamageMultiplier { private get; set; } = 1f;
     #endregion
     #endregion
 
@@ -66,7 +65,7 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
     {
         _playerSignals.onEnemyShooted?.Invoke(attackable);
         Hitted();
-        attackable.OnWeaponTriggerEnter(_playerSettings.Settings[UpgradeEnums.DamageMultiplierUpgrade]);
+        attackable.OnWeaponTriggerEnter(DamageMultiplier);
         _audioSignals.onPlaySound?.Invoke(AudioSoundEnums.HitStickMan);
     }
 

@@ -21,6 +21,7 @@ public class RevolverShootControllerPlayer : RevolverShootControllerAbs, IGun
     #region Private Variables
     #endregion
     #region Properties
+    protected override float DamageMultiplier => _settings.Settings[UpgradeEnums.DamageMultiplierUpgrade];
     #endregion
     #endregion
     private void OnEnable()

@@ -32,7 +32,9 @@ namespace Managers
 
         #region Private Variables
 
-        private Ray _ray;
+        private EventSystem _eventSystem;
+        private PointerEventData _pointer;
+        private readonly List<RaycastResult> _hits = new List<RaycastResult>();
         #endregion
 
         #endregion
@@ -72,18 +74,18 @@ namespace Managers
 
         private void Update()
         {
-            if (IsPointerOverUIElement())
+            bool pressed = Input.GetMouseButtonDown(0);
+            bool released = Input.GetMouseButtonUp(0);
+            if ((!pressed && !released) || IsPointerOverUIElement())
             {
                 return;
             }
-            if (Input.GetMouseButtonDown(0))
+            if (pressed)
             {
-                _ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-
-                InputSignals.onClicked?.Invoke(/*_clickedTransform*/);
+                InputSignals.onClicked?.Invoke();
             }
 
-            if (Input.GetMouseButtonUp(0))
+            if (released)
             {
                 InputSignals.onInputReleased?.Invoke();
             }
@@ -92,11 +94,23 @@ namespace Managers
 
         private bool IsPointerOverUIElement()
         {
-            var eventData = new PointerEventData(EventSystem.current);
-            eventData.position = Input.mousePosition;
-            var results = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(eventData, results);
-            return results.Count > 0;
+            var current = EventSystem.current;
+            if (current == null)
+            {
+                return false;
+            }
+            if (_eventSystem != current)
+            {
+                _eventSystem = current;
+                _pointer = new PointerEventData(current);
+            }
+
+            _pointer.Reset();
+            _pointer.position = Input.mousePosition;
+            current.RaycastAll(_pointer, _hits);
+            bool overUI = _hits.Count > 0;
+            _hits.Clear();
+            return overUI;
         }
 
         private void OnReset()

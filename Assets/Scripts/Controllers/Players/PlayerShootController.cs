@@ -45,7 +45,7 @@ namespace Controllers
 
         public override void OnClicked()
         {
-            if (_isDied)
+            if (_isDied || _isReloading || _currentGun.CurrentBulletCount <= 0)
             {
                 return;
             }
@@ -57,12 +57,6 @@ namespace Controllers
             --_currentGun.CurrentBulletCount;
             if (_currentGun.CurrentBulletCount <= 0)
             {
-                if (_isReloading)
-                {
-                    AudioSignals.onPlaySound?.Invoke(AudioSoundEnums.Reload);
-                    return;
-                }
-
                 _currentGun.Reload();
             }
             AudioSignals.onPlaySound?.Invoke(AudioSoundEnums.Shoot);

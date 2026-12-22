@@ -54,14 +54,15 @@ namespace Controllers
 
         private void Shoot()
         {
+            if (_isReloading || _currentGun.CurrentBulletCount <= 0)
+            {
+                return;
+            }
+
             _currentGun.OnShoot();
             --_currentGun.CurrentBulletCount;
             if (_currentGun.CurrentBulletCount <= 0)
             {
-                if (_isReloading)
-                {
-                    return;
-                }
                 _isReloading = true;
                 AudioSignals.onPlaySound?.Invoke(AudioSoundEnums.Reload);
                 _currentGun.Reload();
