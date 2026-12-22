@@ -1,8 +1,6 @@
 using Enums;
 using Signals;
-using System.Collections;
-using System.Collections.Generic;
-using TMPro;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -21,6 +19,9 @@ public class OptionsPanelController : MonoBehaviour
     #region SerializeField Variables
     [SerializeField] private Toggle soundToggle;
     [SerializeField] private AudioSource audioSource;
+    [SerializeField] private Button lowQualityButton;
+    [SerializeField] private Button mediumQualityButton;
+    [SerializeField] private Button highQualityButton;
     #endregion
     #region Private Variables
     private bool _audioSourceActiveness;
@@ -29,6 +30,8 @@ public class OptionsPanelController : MonoBehaviour
 
     private void Start()
     {
+        InitializeQuality();
+
         if (!_loadCommand.CheckIfKeyInitialized(SaveDataEnums.Music))
         {
             _saveCommand.OnSaveData<int>(SaveDataEnums.Music, 1);
@@ -37,6 +40,37 @@ public class OptionsPanelController : MonoBehaviour
         _audioSourceActiveness = _loadCommand.OnLoadGameData<int>(SaveDataEnums.Music) == 1;
         soundToggle.isOn = _audioSourceActiveness;
         SetAudioSource();
+    }
+
+    private void InitializeQuality()
+    {
+        var savedProfile = _loadCommand.OnLoadGameData<string>(SaveDataEnums.GraphicsQuality);
+        int level = Array.IndexOf(QualitySettings.names, savedProfile);
+        if (level >= 0 && level != QualitySettings.GetQualityLevel())
+            QualitySettings.SetQualityLevel(level, true);
+
+        lowQualityButton.onClick.AddListener(() => SelectQuality("Low"));
+        mediumQualityButton.onClick.AddListener(() => SelectQuality("Medium"));
+        highQualityButton.onClick.AddListener(() => SelectQuality("High"));
+        RefreshQualityButtons();
+    }
+
+    private void SelectQuality(string profile)
+    {
+        int level = Array.IndexOf(QualitySettings.names, profile);
+        if (level < 0) return;
+
+        QualitySettings.SetQualityLevel(level, true);
+        RefreshQualityButtons();
+        _saveCommand.OnSaveData(SaveDataEnums.GraphicsQuality, profile);
+    }
+
+    private void RefreshQualityButtons()
+    {
+        string activeProfile = QualitySettings.names[QualitySettings.GetQualityLevel()];
+        lowQualityButton.interactable = activeProfile != "Low";
+        mediumQualityButton.interactable = activeProfile != "Medium";
+        highQualityButton.interactable = activeProfile != "High";
     }
 
     public void OnValueChanged()

@@ -12,4 +12,5 @@ public enum SaveDataEnums
     MagazineCapacityUpgrade,
 
     Music,
+    GraphicsQuality,
 }
