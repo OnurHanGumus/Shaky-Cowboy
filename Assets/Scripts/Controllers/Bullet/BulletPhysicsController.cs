@@ -27,7 +27,16 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
 
     #endregion
     #region Properties
-    public float DamageMultiplier { private get; set; } = 1f;
+    private float _damageMultiplier;
+    private bool _playerShot;
+    private bool _spent;
+
+    public void PrepareShot(float multiplier, bool playerShot)
+    {
+        _damageMultiplier = multiplier;
+        _playerShot = playerShot;
+        _spent = false;
+    }
     #endregion
     #endregion
 
@@ -44,12 +53,17 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
 
     public void OnTriggerEnter(Collider other)
     {
+        if (_spent) return;
+
         if (other.TryGetComponent(out IAttackable attackable))
         {
+            _spent = true;
+            HitFlash.Play(other.transform);
             EnemyHitted(attackable);
         }
         else if (other.TryGetComponent(out IReplaceable replaceable))
         {
+            _spent = true;
             ReplaceableHitted(replaceable);
         }
     }
@@ -63,9 +77,9 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
 
     private void EnemyHitted(IAttackable attackable)
     {
-        _playerSignals.onEnemyShooted?.Invoke(attackable);
+        if (_playerShot) _playerSignals.onEnemyShooted?.Invoke(attackable);
         Hitted();
-        attackable.OnWeaponTriggerEnter(DamageMultiplier);
+        attackable.OnWeaponTriggerEnter(_damageMultiplier);
         _audioSignals.onPlaySound?.Invoke(AudioSoundEnums.HitStickMan);
     }
 
@@ -78,6 +92,7 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
     private void Hitted()
     {
         bulletSpriteController.Disable();
+        particleActivenessController.Impact(rig.linearVelocity.normalized);
         rig.linearVelocity = Vector3.zero;
         particleActivenessController.Disable();
     }

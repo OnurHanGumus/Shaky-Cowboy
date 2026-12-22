@@ -12,6 +12,9 @@ namespace Signals
         public UnityAction<Vector3> onPlayerMove;
         public UnityAction<IAttackable> onEnemyShooted;
         public UnityAction onShoot;
+        public UnityAction<int> onHeadshot;
+        // Remaining rounds, cylinder capacity, reload duration in game seconds.
+        public UnityAction<int, int, float> onAmmoChanged;
         public UnityAction<float, StickmanBodyPartEnums> onHitted = delegate { };
         public UnityAction<StickmanBodyPartEnums> onDie = delegate { };
         public UnityAction onReload;

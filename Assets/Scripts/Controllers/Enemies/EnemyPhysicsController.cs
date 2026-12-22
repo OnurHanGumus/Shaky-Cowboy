@@ -12,6 +12,8 @@ namespace Controllers {
         #region Self Variables
         #region Inject Variables
         [Inject] private EnemySignals EnemySignals { get; set; }
+        [Inject] private EnemyModel Model { get; set; }
+        public bool IsLiveHead => !Model.IsDead && stickmanBodyPartEnums == StickmanBodyPartEnums.Head;
         #endregion
         #region Public Variables
         #endregion

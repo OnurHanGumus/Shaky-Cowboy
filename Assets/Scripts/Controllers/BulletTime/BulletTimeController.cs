@@ -1,103 +1,123 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using DG.Tweening;
+using Signals;
 using UnityEngine;
 using Zenject;
-using DG.Tweening;
 
 class BulletTimeController : MonoBehaviour
 {
     [Inject] private CoreGameSignals _coreGameSignals { get; set; }
+    [Inject] private PlayerSignals _player { get; set; }
 
     [SerializeField] private float bulletTimeTimeScale = 0.5f;
-    [SerializeField] private bool isBulletTimeActivated = false;
+    [SerializeField] private bool isBulletTimeActivated;
     [SerializeField] private float delay = 0.05f;
     [SerializeField] private float increaseAmountOfEveryDelay = 0.05f;
-
     [SerializeField] private SpriteRenderer skyFader, groundFader;
 
-    private WaitForSeconds _waitForSeconds;
+    private float _duelScale = 1f;
+    private float _stopUntil;
+    private bool _finishing;
 
-    private void Awake()
+    private void OnEnable()
     {
-        Init();
-    }
-
-    private void Init()
-    {
-        _waitForSeconds = new WaitForSeconds(delay);
-        SubscribeEvents();
-    }
-
-    private void SubscribeEvents()
-    {
-        _coreGameSignals.onBulletTimeActivated += OnBulletTimeActivated;
+        _coreGameSignals.onBulletTimeActivated += Toggle;
         _coreGameSignals.onLevelFailed += OnReset;
-        _coreGameSignals.onLevelSuccessful += OnReset;
+        _coreGameSignals.onLevelSuccessful += Finish;
         _coreGameSignals.isBulletTimeActivated += IsBulletTimeActivated;
         _coreGameSignals.onRestart += OnReset;
+        _player.onHeadshot += HitStop;
     }
 
-    private bool IsBulletTimeActivated()
+    private void OnDisable()
     {
-        return isBulletTimeActivated;
+        _coreGameSignals.onBulletTimeActivated -= Toggle;
+        _coreGameSignals.onLevelFailed -= OnReset;
+        _coreGameSignals.onLevelSuccessful -= Finish;
+        _coreGameSignals.isBulletTimeActivated -= IsBulletTimeActivated;
+        _coreGameSignals.onRestart -= OnReset;
+        _player.onHeadshot -= HitStop;
+        StopAllCoroutines();
+        Time.timeScale = 1f;
     }
+
+    private bool IsBulletTimeActivated() => isBulletTimeActivated;
 
     private void OnReset()
     {
         StopAllCoroutines();
-
-        StartCoroutine(ExitAnimation());
+        _finishing = false;
+        _stopUntil = 0f;
+        _duelScale = Time.timeScale = 1f;
         isBulletTimeActivated = false;
+        Fade(0f, 0f);
     }
 
-    private void OnBulletTimeActivated()
+    // Freeze physics briefly without losing the player's current slow-motion setting.
+    private void HitStop(int bonus)
+    {
+        _stopUntil = Time.unscaledTime + 0.055f;
+        Time.timeScale = 0f;
+    }
+
+    private void Update()
+    {
+        if (_stopUntil > 0f && Time.unscaledTime >= _stopUntil)
+        {
+            _stopUntil = 0f;
+            Time.timeScale = _duelScale;
+        }
+    }
+
+    private void Toggle()
+    {
+        if (_finishing) return;
+        StopAllCoroutines();
+        isBulletTimeActivated = !isBulletTimeActivated;
+        Fade(isBulletTimeActivated ? 0.15f : 0f, isBulletTimeActivated ? 0.42f : 0f);
+        StartCoroutine(Transition(isBulletTimeActivated ? bulletTimeTimeScale : 1f));
+    }
+
+    private IEnumerator Transition(float target)
+    {
+        var wait = new WaitForSeconds(delay);
+        while (_duelScale != target)
+        {
+            yield return wait;
+            _duelScale = Mathf.MoveTowards(_duelScale, target, increaseAmountOfEveryDelay);
+            if (_stopUntil == 0f) Time.timeScale = _duelScale;
+        }
+        _coreGameSignals.onBulletTimeAnimationCompleted?.Invoke();
+    }
+
+    private void Finish()
     {
         StopAllCoroutines();
-        if (isBulletTimeActivated)
-        {
-            StartCoroutine(ExitAnimation());
-            isBulletTimeActivated = false;
-
-        }
-        else
-        {
-            StartCoroutine(EnterAnimation());
-            isBulletTimeActivated = true;
-        }
+        _finishing = true;
+        isBulletTimeActivated = false;
+        Fade(0f, 0f);
+        StartCoroutine(FinalShot());
     }
 
-    IEnumerator EnterAnimation()
+    private IEnumerator FinalShot()
     {
-        ChangeFaderColors(0.15f, 0.42f);
-
-        while (Time.timeScale > bulletTimeTimeScale)
+        _duelScale = 0.24f;
+        while (_stopUntil > 0f) yield return null;
+        Time.timeScale = _duelScale;
+        yield return new WaitForSecondsRealtime(0.36f);
+        for (float t = 0f; t < 0.32f; t += Time.unscaledDeltaTime)
         {
-            yield return _waitForSeconds;
-            Time.timeScale -= increaseAmountOfEveryDelay;
+            Time.timeScale = Mathf.SmoothStep(_duelScale, 1f, t / 0.32f);
+            yield return null;
         }
-        _coreGameSignals.onBulletTimeAnimationCompleted?.Invoke();
-
+        _duelScale = Time.timeScale = 1f;
     }
 
-    IEnumerator ExitAnimation()
+    private void Fade(float ground, float sky)
     {
-        ChangeFaderColors(0, 0);
-
-        while (Time.timeScale < 1f)
-        {
-            yield return _waitForSeconds;
-            Time.timeScale += increaseAmountOfEveryDelay;
-        }
-        _coreGameSignals.onBulletTimeAnimationCompleted?.Invoke();
-    }
-
-    private void ChangeFaderColors(float groundFaderEndValue, float skyFaderEndValue)
-    {
-        skyFader.DOFade(skyFaderEndValue, 0.2f).SetEase(Ease.Linear);
-        groundFader.DOFade(groundFaderEndValue, 0.2f).SetEase(Ease.Linear);
+        groundFader.DOKill();
+        skyFader.DOKill();
+        groundFader.DOFade(ground, 0.2f).SetUpdate(true);
+        skyFader.DOFade(sky, 0.2f).SetUpdate(true);
     }
 }

@@ -16,6 +16,11 @@ public class LevelPanelController : MonoBehaviour
     #region Self Variables
     #region Inject Variables
     [Inject] private LevelSignals LevelSignals { get; set; }
+    [Inject] private PlayerSignals Player { get; set; }
+    private RevolverCylinder _cylinder;
+    private TextMeshProUGUI _ammo;
+    private TextMeshProUGUI _precision;
+    private Sequence _callout;
 
     #endregion
 
@@ -29,6 +34,79 @@ public class LevelPanelController : MonoBehaviour
 
     #endregion
     #endregion
+    private void Awake()
+    {
+        var dial = new GameObject("Revolver cylinder", typeof(RectTransform), typeof(RevolverCylinder));
+        _cylinder = dial.GetComponent<RevolverCylinder>();
+        _cylinder.raycastTarget = false;
+        var rect = _cylinder.rectTransform;
+        rect.SetParent(transform, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+        rect.anchoredPosition = new Vector2(-140, 265);
+        rect.sizeDelta = new Vector2(164, 164);
+        _ammo = Label("Rounds", rect, 43, new Vector2(0, -121));
+        // Keep the reward visible when the gameplay panel fades on a final headshot.
+        _precision = Label("Precision reward", transform.parent, 82, new Vector2(0, 365));
+        _precision.rectTransform.localRotation = Quaternion.Euler(0, 0, 5);
+        _precision.alpha = 0;
+    }
+
+    private TextMeshProUGUI Label(string title, Transform parent, int size, Vector2 position)
+    {
+        var go = new GameObject(title, typeof(RectTransform), typeof(TextMeshProUGUI));
+        var label = go.GetComponent<TextMeshProUGUI>();
+        label.rectTransform.SetParent(parent, false);
+        label.rectTransform.sizeDelta = new Vector2(640, 200);
+        label.rectTransform.anchoredPosition = position;
+        label.raycastTarget = false;
+        label.font = levelText.font;
+        label.fontSize = size;
+        label.alignment = TextAlignmentOptions.Center;
+        label.outlineColor = new Color32(49, 21, 11, 255);
+        label.outlineWidth = .22f;
+        return label;
+    }
+
+    private void OnEnable()
+    {
+        Player.onAmmoChanged += ShowAmmo;
+        Player.onHeadshot += ShowHeadshot;
+    }
+
+    private void OnDisable()
+    {
+        Player.onAmmoChanged -= ShowAmmo;
+        Player.onHeadshot -= ShowHeadshot;
+        ClearReward();
+    }
+
+    private void ShowAmmo(int remaining, int capacity, float duration)
+    {
+        _cylinder.SetAmmo(remaining, capacity, duration);
+        if (duration > 0f) _ammo.text = "RELOADING";
+        else _ammo.SetText("{0} / {1}", remaining, capacity);
+        _ammo.color = remaining <= 1 ? new Color32(255, 200, 82, 255) : Color.white;
+    }
+
+    private void ShowHeadshot(int bonus)
+    {
+        ClearReward();
+        _precision.SetText("<color=#FFCA46>HEADSHOT!</color>\n<size=60%>+{0} COINS</size>", bonus);
+        _precision.alpha = 1;
+        _precision.rectTransform.localScale = Vector3.one * .65f;
+        _callout = DOTween.Sequence().SetUpdate(true)
+            .Append(_precision.rectTransform.DOScale(1f, .17f).SetEase(Ease.OutBack))
+            .AppendInterval(.41f)
+            .Append(_precision.DOFade(0f, .21f));
+    }
+
+    private void ClearReward()
+    {
+        _callout?.Kill();
+        _callout = null;
+        if (_precision) _precision.alpha = 0;
+    }
+
     private void Start()
     {
         Init();
@@ -51,6 +129,9 @@ public class LevelPanelController : MonoBehaviour
 
     public void OnRestartLevel()
     {
+        ClearReward();
+        _cylinder.SetAmmo(0, 0, 0);
+        _ammo.text = "";
         UpdateText();
     }
 }

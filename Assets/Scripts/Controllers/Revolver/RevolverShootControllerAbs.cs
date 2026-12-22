@@ -66,7 +66,7 @@ public abstract class RevolverShootControllerAbs : MonoBehaviour
         bullet.transform.position = bulletPointTransform.position;
         bullet.transform.eulerAngles = transform.eulerAngles;
         // A pooled bullet can change shooters between uses.
-        bullet.GetComponent<BulletPhysicsController>().DamageMultiplier = DamageMultiplier;
+        bullet.GetComponent<BulletPhysicsController>().PrepareShot(DamageMultiplier, this is RevolverShootControllerPlayer);
         bullet.SetActive(true);
 
         smokeParicle.Play();

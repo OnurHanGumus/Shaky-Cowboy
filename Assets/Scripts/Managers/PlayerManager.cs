@@ -17,6 +17,8 @@ namespace Managers
         [Inject] private CoreGameSignals CoreGameSignals { get; set; }
         [Inject] private InputSignals InputSignals { get; set; }
         [Inject] private PlayerSignals PlayerSignals { get; set; }
+        [Inject] private ScoreSignals ScoreSignals { get; set; }
+        [SerializeField, Min(0)] private int headshotBonus = 10;
         #endregion
 
         #region Public Variables
@@ -59,7 +61,10 @@ namespace Managers
             CoreGameSignals.onRestart += animationController.OnRestartLevel;
             CoreGameSignals.onRestart += shootController.OnRestart;
 
-            InputSignals.onClicked += shootController.OnClicked;
+            CoreGameSignals.onPlay += BeginDuel;
+            CoreGameSignals.onLevelSuccessful += EndDuel;
+            CoreGameSignals.onLevelFailed += EndDuel;
+            CoreGameSignals.onRestart += EndDuel;
 
             PlayerSignals.onReload += OnReload;
             PlayerSignals.onReload += shootController.OnReload;
@@ -79,7 +84,11 @@ namespace Managers
             CoreGameSignals.onRestart -= animationController.OnRestartLevel;
             CoreGameSignals.onRestart -= shootController.OnRestart;
 
-            InputSignals.onClicked -= shootController.OnClicked;
+            CoreGameSignals.onPlay -= BeginDuel;
+            CoreGameSignals.onLevelSuccessful -= EndDuel;
+            CoreGameSignals.onLevelFailed -= EndDuel;
+            CoreGameSignals.onRestart -= EndDuel;
+            EndDuel();
 
             PlayerSignals.onReload -= OnReload;
             PlayerSignals.onReload -= shootController.OnReload;
@@ -92,6 +101,28 @@ namespace Managers
             PlayerSignals.onReloaded -= shootController.OnReloaded;
         }
 
+
+        private void BeginDuel()
+        {
+            EndDuel();
+            InputSignals.onClicked += shootController.OnClicked;
+            PlayerSignals.onEnemyShooted += OnPlayerHit;
+        }
+
+        private void EndDuel()
+        {
+            InputSignals.onClicked -= shootController.OnClicked;
+            PlayerSignals.onEnemyShooted -= OnPlayerHit;
+        }
+
+        private void OnPlayerHit(Components.Enemies.IAttackable target)
+        {
+            if (target is EnemyPhysicsController enemy && enemy.IsLiveHead)
+            {
+                ScoreSignals.onAmountChanged?.Invoke(headshotBonus);
+                PlayerSignals.onHeadshot?.Invoke(headshotBonus);
+            }
+        }
 
         private void OnDisable()
         {
