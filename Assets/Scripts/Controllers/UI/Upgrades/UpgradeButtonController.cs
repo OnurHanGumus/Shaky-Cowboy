@@ -50,7 +50,7 @@ class UpgradeButtonController : IInitializable
         }
         else
         {
-            _approvement.SetApprovementCondition(UpgradeProcess);
+            _approvement.SetApprovementCondition(price, UpgradeProcess);
         }
 
     }
@@ -71,27 +71,31 @@ class UpgradeButtonController : IInitializable
     {
         int currentLevel = _loadCommand.OnLoadGameData<int>(_model.SaveDataEnum);
         int abilityMaxLevel = _upgradeSettings.Skills[_model.UpgradeEnum].Count;
-        _model.LevelText.text = currentLevel.ToString();
+        _model.LevelText.SetText("LEVEL {0} / {1}", currentLevel, abilityMaxLevel);
 
         if (currentLevel < abilityMaxLevel)
         {
-            _model.PriceText.text = _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel].UpgradePrices.ToString();
-            if (!_loadCommand.CheckIfKeyInitialized(_model.SaveDataEnum))
-            {
-                _model.DescriptionText.text = _playerSettings.Settings[_model.UpgradeEnum] + " > " + _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel].UpgradeValue.ToString();
-
-            }
-            else
-            {
-                _model.DescriptionText.text = _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel-1].UpgradeValue.ToString() + " > " + _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel].UpgradeValue.ToString();
-            }
-
+            var next = _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel];
+            _model.PriceText.text = next.UpgradePrices.ToString();
+            float value = currentLevel == 0 ? _playerSettings.Settings[_model.UpgradeEnum]
+                : _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel - 1].UpgradeValue;
+            _model.DescriptionText.text = $"{FormatValue(value)}  <size=75%>to</size>  {FormatValue(next.UpgradeValue)}";
         }
         else
         {
             _model.PriceText.text = "MAX";
-            _model.DescriptionText.text = _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel-1].UpgradeValue.ToString();
+            _model.PriceText.rectTransform.anchoredPosition = new Vector2(0, _model.PriceText.rectTransform.anchoredPosition.y);
+            var coin = _model.PriceText.GetComponentInChildren<UnityEngine.UI.Image>();
+            if (coin) coin.enabled = false;
+            _model.DescriptionText.text = FormatValue(_upgradeSettings.Skills[_model.UpgradeEnum][currentLevel - 1].UpgradeValue);
         }
 
+    }
+
+    private string FormatValue(float value)
+    {
+        bool multiplier = _model.UpgradeEnum == UpgradeEnums.ReloadSpeedUpgrade ||
+                          _model.UpgradeEnum == UpgradeEnums.DamageMultiplierUpgrade;
+        return multiplier ? $"{value:0.##}x" : $"{value:0.##}";
     }
 }

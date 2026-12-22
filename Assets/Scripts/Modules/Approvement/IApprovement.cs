@@ -2,5 +2,5 @@
 
 interface IApprovement
 {
-    void SetApprovementCondition(UnityAction action);
+    void SetApprovementCondition(int price, UnityAction action);
 }

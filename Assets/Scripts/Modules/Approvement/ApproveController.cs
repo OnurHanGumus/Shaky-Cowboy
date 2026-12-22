@@ -31,26 +31,26 @@ class ApproveController : Zenject.IInitializable, IDisposable ,IApprovement
     //    _translateCommand.Translate(_model.Texts, _panelTextSettings);
     //}
 
-    public void SetApprovementCondition(UnityAction action)
+    public void SetApprovementCondition(int price, UnityAction action)
     {
+        _model.ApproveText.SetText("Buy this upgrade for {0} coins?", price);
         ChangePanelActiveness(isOpen: true);
         _approveAction = action;
     }
 
     public void OnDecisionMade(bool selection)
     {
-        if (selection==true)
-        {
-            _approveAction.Invoke();
-        }
-
+        var action = _approveAction;
+        _approveAction = null;
         ChangePanelActiveness(isOpen:false);
+        if (selection) action?.Invoke();
         //_clickCommand.PlayClickEffects(ButtonClickTypeEnums.Both);
     }
 
     private void ChangePanelActiveness(bool isOpen)
     {
         _model.CanvasGroup.blocksRaycasts = isOpen;
+        _model.CanvasGroup.interactable = isOpen;
         _model.CanvasGroup.alpha = isOpen ? 1:0;
     }
 

@@ -15,6 +15,9 @@ public class HealthBarManager : MonoBehaviour
 
     #region Public Variables
     public TextMeshPro HealthText;
+    public int CurrentHealth => _currentHealth;
+    public int MaxHealth => _maksHealth;
+    public void HideWorldBar() => holder.SetActive(false);
 
     #endregion
 
