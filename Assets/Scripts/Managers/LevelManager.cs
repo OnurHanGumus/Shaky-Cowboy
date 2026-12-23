@@ -34,9 +34,12 @@ namespace Managers
 
         #region Private Variables
 
+        private const int LevelsPerDesign = 10;
+
         private int _highestUnlockedLevel;
         private int _currentLevelId;
         private int _levelCount;
+        private int _levelDesignCount;
 
         private int _killedEnemyCount = 0;
         private int _currentLevelEnemyCount;
@@ -54,6 +57,7 @@ namespace Managers
         private void Init()
         {
             _levelCount = Resources.LoadAll<GameObject>("Levels").Length;
+            _levelDesignCount = Resources.LoadAll<GameObject>("LevelDesign").Length;
             // Existing saves store the highest unlocked level, not the last completed one.
             _highestUnlockedLevel = Mathf.Max(1, _loadCommand.OnLoadGameData<int>(SaveDataEnums.Level));
             _currentLevelId = _highestUnlockedLevel;
@@ -137,12 +141,17 @@ namespace Managers
             return (_currentLevelId - 1) % _levelCount + 1;
         }
 
+        private int GetLevelDesignId()
+        {
+            return ((OnGetLevelId() - 1) / LevelsPerDesign) % _levelDesignCount + 1;
+        }
+
         private void OnInitializeLevel()
         {
             GameObject level = Container.InstantiatePrefabResource("Levels/" + OnGetLevelId());
             level.transform.parent = levelHolder.transform;
             level.transform.localPosition = Vector3.zero;
-            GameObject levelDesign = Container.InstantiatePrefabResource("LevelDesign/" + 1.ToString()); /*episodeFactory.Create().gameObject;*/
+            GameObject levelDesign = Container.InstantiatePrefabResource("LevelDesign/" + GetLevelDesignId()); /*episodeFactory.Create().gameObject;*/
             levelDesign.transform.parent = levelHolder.transform;
             levelDesign.transform.localPosition = Vector3.zero;
             LevelSignals.onLevelLoaded?.Invoke(level);
