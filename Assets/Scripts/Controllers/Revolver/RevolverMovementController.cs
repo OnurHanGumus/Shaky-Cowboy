@@ -42,6 +42,13 @@ public class RevolverMovementController : MonoBehaviour
         _coreGameSignals.onBulletTimeAnimationCompleted += OnBulletTimeAnimationCompleted;
     }
 
+    private void OnDestroy()
+    {
+        // Paused enemy paths never finish after the level is discarded.
+        _patrollingTween.Kill();
+        _coreGameSignals.onBulletTimeAnimationCompleted -= OnBulletTimeAnimationCompleted;
+    }
+
     private void OnBulletTimeAnimationCompleted()
     {
         if (_coreGameSignals.isBulletTimeActivated())
@@ -62,7 +69,7 @@ public class RevolverMovementController : MonoBehaviour
 
     public void OnPlay()
     {
-        if (_patrollingTween != null && _patrollingTween.IsInitialized())
+        if (_patrollingTween.IsActive())
         {
             _patrollingTween.Play();
             return;

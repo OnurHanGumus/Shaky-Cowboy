@@ -10,7 +10,6 @@ public sealed class DuelHud : MonoBehaviour
 {
     [Inject] private LevelSignals Levels { get; set; }
     [Inject] private CoreGameSignals Game { get; set; }
-
     public HealthBarManager player;
     public TMP_FontAsset numberFont;
     public TextMeshProUGUI winLevel, failLevel;
@@ -74,7 +73,7 @@ public sealed class DuelHud : MonoBehaviour
             var label = actor.GetComponentInChildren<EnemyLevelTextController>(true);
             var bar = actor.GetComponentInChildren<HealthBarManager>(true);
             if (!bar) continue;
-            BindActor(slot++, bar, "LV " + (label ? label.Level : id));
+            BindActor(slot++, bar, actor.GetComponent<BountyBoss>() ? "BOSS" : "LV " + (label ? label.Level : id));
             if (label) label.HideWorldLabel();
         }
         for (; slot < _badges.Count; slot++) _badges[slot].source = null;
@@ -103,6 +102,7 @@ public sealed class DuelHud : MonoBehaviour
         Badge badge = _badges[index];
         badge.source = source;
         badge.tag.text = title;
+        badge.tag.fontSizeMax = title == "BOSS" ? 22 : 27;
         badge.current = -1;
     }
 

@@ -49,10 +49,13 @@ namespace Controllers
 
         public override void OnPlay()
         {
-            ShootDelay();
+            if (TryGetComponent(out BountyBoss boss)) boss.Begin();
+            else _ = ShootDelay();
         }
 
-        private void Shoot()
+        internal bool Ready => !_isDied && !_isReloading && _currentGun.CurrentBulletCount > 0;
+
+        internal void Shoot()
         {
             if (_isReloading || _currentGun.CurrentBulletCount <= 0)
             {
@@ -77,7 +80,7 @@ namespace Controllers
             {
                 await Task.Delay((int)(Random.Range(_shootDelaySettings.EnemyShootDelayList[(int)_settings.ShootDelayEnum].MinDelay, 
                     _shootDelaySettings.EnemyShootDelayList[(int)_settings.ShootDelayEnum].MaxDelay) * 1000));
-                if (_isDied)
+                if (!this || !isActiveAndEnabled || _isDied)
                 {
                     break;
                 }

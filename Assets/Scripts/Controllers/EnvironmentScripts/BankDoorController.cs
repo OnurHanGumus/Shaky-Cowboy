@@ -13,6 +13,6 @@ public class BankDoorController : MonoBehaviour
 {
     private void Start()
     {
-        transform.DOLocalRotate(new Vector3(0, -157.642f, 0), 5f).SetEase(Ease.Flash);
+        transform.DOLocalRotate(new Vector3(0, -157.642f, 0), 5f).SetEase(Ease.Flash).SetLink(gameObject);
     }
 }

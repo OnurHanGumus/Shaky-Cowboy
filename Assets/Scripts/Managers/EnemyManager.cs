@@ -100,7 +100,7 @@ public class EnemyManager : MonoBehaviour
         {
             transform.parent = LevelSignals.onGetLevelHolder().GetChild(0);
             IsDead = true;
-            EnemySignals.onHitted?.Invoke(500, StickmanBodyPartEnums.Head);
+            EnemySignals.onFell.Invoke();
         }
     }
 

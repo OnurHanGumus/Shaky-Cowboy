@@ -63,6 +63,7 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
         }
         else if (other.TryGetComponent(out IReplaceable replaceable))
         {
+            if (!_playerShot && replaceable is BountyBarrel) return;
             _spent = true;
             ReplaceableHitted(replaceable);
         }

@@ -1,16 +1,10 @@
-﻿using System.Collections.Generic;
-using Unity.Collections;
-using UnityEngine;
-
 public class LoadGameDataCommand
 {
-    public T OnLoadGameData<T>(SaveDataEnums saveLoadStates, string fileName = "SaveFile")
-    {
-        return ES3.Load<T>(saveLoadStates.ToString(), fileName + ".es3", default(T));
-    }
+    private readonly GameSaves _saves;
 
-    public bool CheckIfKeyInitialized(SaveDataEnums saveLoadStates, string fileName = "SaveFile")
-    {
-        return ES3.KeyExists(saveLoadStates.ToString(), fileName + ".es3");
-    }
+    public LoadGameDataCommand(GameSaves saves) => _saves = saves;
+
+    public T OnLoadGameData<T>(SaveDataEnums key) => _saves.Load<T>(key);
+
+    public bool CheckIfKeyInitialized(SaveDataEnums key) => _saves.Contains(key);
 }

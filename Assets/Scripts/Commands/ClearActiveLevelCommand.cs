@@ -8,7 +8,9 @@ namespace Controllers
         {
             for (int i = 0; i < levelHolder.childCount; i++)
             {
-                Destroy(levelHolder.GetChild(i).gameObject);
+                var previous = levelHolder.GetChild(i).gameObject;
+                previous.SetActive(false);
+                Destroy(previous);
             }
         }
     }

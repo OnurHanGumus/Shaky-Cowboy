@@ -7,6 +7,6 @@ namespace Enums
     {
         SaveFile,
         GameOptions,
-
+        Bounty,
     }
 }

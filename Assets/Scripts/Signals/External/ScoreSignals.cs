@@ -14,5 +14,6 @@ public class ScoreSignals
 
 
     public UnityAction<int> onAmountChanged = delegate { };
+    public UnityAction<int> onBalanceSaved = delegate { };
 
 }

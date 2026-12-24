@@ -1,9 +1,8 @@
-﻿using System.Collections.Generic;
-
 public class SaveGameCommand
 {
-    public void OnSaveData<T>(SaveDataEnums states, T newValue, string fileName = "SaveFile")
-    {
-        ES3.Save(states.ToString(), newValue, fileName + ".es3");
-    }
+    private readonly GameSaves _saves;
+
+    public SaveGameCommand(GameSaves saves) => _saves = saves;
+
+    public void OnSaveData<T>(SaveDataEnums key, T value) => _saves.Save(key, value);
 }

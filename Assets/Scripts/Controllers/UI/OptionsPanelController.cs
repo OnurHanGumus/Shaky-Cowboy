@@ -23,22 +23,13 @@ public class OptionsPanelController : MonoBehaviour
     [SerializeField] private Button mediumQualityButton;
     [SerializeField] private Button highQualityButton;
     #endregion
-    #region Private Variables
-    private bool _audioSourceActiveness;
-    #endregion
     #endregion
 
     private void Start()
     {
         InitializeQuality();
 
-        if (!_loadCommand.CheckIfKeyInitialized(SaveDataEnums.Music))
-        {
-            _saveCommand.OnSaveData<int>(SaveDataEnums.Music, 1);
-        }
-
-        _audioSourceActiveness = _loadCommand.OnLoadGameData<int>(SaveDataEnums.Music) == 1;
-        soundToggle.isOn = _audioSourceActiveness;
+        soundToggle.SetIsOnWithoutNotify(_loadCommand.OnLoadGameData<int>(SaveDataEnums.Music) == 1);
         SetAudioSource();
     }
 
@@ -76,7 +67,6 @@ public class OptionsPanelController : MonoBehaviour
     public void OnValueChanged()
     {
         _saveCommand.OnSaveData<int>(SaveDataEnums.Music, soundToggle.isOn ? 1 : 0);
-        _audioSourceActiveness = !_audioSourceActiveness;
         SetAudioSource();
     }
 
@@ -87,6 +77,6 @@ public class OptionsPanelController : MonoBehaviour
 
     private void SetAudioSource()
     {
-        audioSource.mute = !_audioSourceActiveness;
+        audioSource.mute = !soundToggle.isOn;
     }
 }

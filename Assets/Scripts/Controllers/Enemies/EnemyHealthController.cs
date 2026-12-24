@@ -10,7 +10,18 @@ using Zenject;
 
 class EnemyHealthController : MonoBehaviour
 {
+    private const int FallKillReward = 500;
     public float CurrentHealth = 100;
+    private BountyBoss _boss;
+
+    internal int SetBoss(BountyBoss boss, float multiplier)
+    {
+        _boss = boss;
+        int hp = Mathf.CeilToInt(_settings.Health * multiplier);
+        CurrentHealth = hp;
+        healthBarManager.InitHealthValue(hp);
+        return hp;
+    }
     [Inject] private EnemySignals EnemySignals { get; set; }
     [Inject] private LevelSignals LevelSignals { get; set; }
     [Inject] private ScoreSignals ScoreSignals { get; set; }
@@ -37,11 +48,13 @@ class EnemyHealthController : MonoBehaviour
     protected void SubscribeEvents()
     {
         EnemySignals.onHitted += OnHitted;
+        EnemySignals.onFell += OnFell;
     }
 
     protected void UnSubscribeEvents()
     {
         EnemySignals.onHitted -= OnHitted;
+        EnemySignals.onFell -= OnFell;
     }
 
     private void OnDisable()
@@ -56,20 +69,38 @@ class EnemyHealthController : MonoBehaviour
         {
             return;
         }
+        if (_boss) value = _boss.ResolveHit(value, bodyPart);
         CurrentHealth -= value;
 
         if (CurrentHealth <= 0)
         {
-            _model.IsDead = true;
-            LevelSignals.onEnemyDied.Invoke(transform);
-            EnemySignals.onDie?.Invoke(bodyPart);
-            ScoreSignals.onAmountChanged?.Invoke((int)value);
-            colliders.SetActive(false);
-            healthBarManager.gameObject.SetActive(false);
-            levelText.SetActive(false);
+            Die(bodyPart, (int)value);
         }
 
         ChangeHealthBar();
+    }
+
+    private void OnFell()
+    {
+        if (_model.IsDead)
+        {
+            return;
+        }
+
+        CurrentHealth = 0;
+        Die(StickmanBodyPartEnums.Head, FallKillReward);
+        ChangeHealthBar();
+    }
+
+    private void Die(StickmanBodyPartEnums bodyPart, int reward)
+    {
+        _model.IsDead = true;
+        LevelSignals.onEnemyDied.Invoke(transform);
+        EnemySignals.onDie?.Invoke(bodyPart);
+        if (!_boss) ScoreSignals.onAmountChanged?.Invoke(reward);
+        colliders.SetActive(false);
+        healthBarManager.gameObject.SetActive(false);
+        levelText.SetActive(false);
     }
 
     private void ChangeHealthBar()

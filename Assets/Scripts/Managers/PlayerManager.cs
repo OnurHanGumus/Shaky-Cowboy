@@ -18,6 +18,7 @@ namespace Managers
         [Inject] private InputSignals InputSignals { get; set; }
         [Inject] private PlayerSignals PlayerSignals { get; set; }
         [Inject] private ScoreSignals ScoreSignals { get; set; }
+        [Inject] private BountyService Bounties { get; set; }
         [SerializeField, Min(0)] private int headshotBonus = 10;
         #endregion
 
@@ -119,8 +120,9 @@ namespace Managers
         {
             if (target is EnemyPhysicsController enemy && enemy.IsLiveHead)
             {
-                ScoreSignals.onAmountChanged?.Invoke(headshotBonus);
-                PlayerSignals.onHeadshot?.Invoke(headshotBonus);
+                // Repeatable contracts pay only on the first victory.
+                if (!Bounties.InHunt) ScoreSignals.onAmountChanged?.Invoke(headshotBonus);
+                PlayerSignals.onHeadshot?.Invoke(Bounties.InHunt ? 0 : headshotBonus);
             }
         }
 

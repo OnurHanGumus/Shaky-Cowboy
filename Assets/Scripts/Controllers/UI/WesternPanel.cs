@@ -5,7 +5,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class WesternPanel : MaskableGraphic
 {
-    public enum Finish { Victory, Defeat, Timber, Parchment, Brass, Inset, Health }
+    public enum Finish { Victory, Defeat, Timber, Parchment, Brass, Inset, Health, Poster, Chest, OpenChest }
     public Finish finish;
     private VertexHelper _mesh;
     private float _health = 1;
@@ -34,6 +34,11 @@ public sealed class WesternPanel : MaskableGraphic
         var rect = rectTransform.rect;
         float w = rect.width / 2, h = rect.height / 2;
         if (w <= 0 || h <= 0) return;
+        if (finish == Finish.Chest || finish == Finish.OpenChest)
+        {
+            Chest(w, finish == Finish.OpenChest);
+            return;
+        }
         if (finish == Finish.Health)
         {
             var tint = _enemy ? Red : Cyan;
@@ -52,7 +57,7 @@ public sealed class WesternPanel : MaskableGraphic
         }
 
         bool sign = finish == Finish.Victory || finish == Finish.Defeat;
-        bool paper = finish == Finish.Parchment;
+        bool paper = finish == Finish.Parchment || finish == Finish.Poster;
         bool button = finish == Finish.Brass;
         var accent = finish == Finish.Defeat ? Red : Gold;
         if (sign)
@@ -76,7 +81,8 @@ public sealed class WesternPanel : MaskableGraphic
             Plate(w-16,h-16,14,new Color32(222,156,78,255));
             Plate(w-21,h-21,12,Cream);
             Plate(w-27,h-27,10,new Color32(245,209,146,255));
-            Box(-w+40,h-125,w-40,h-122,new Color32(174,109,55,255));
+            if (finish == Finish.Parchment)
+                Box(-w+40,h-125,w-40,h-122,new Color32(174,109,55,255));
         }
         else if (button)
         {
@@ -114,6 +120,45 @@ public sealed class WesternPanel : MaskableGraphic
         }
     }
 
+    // The chest is drawn in the same canvas as the wooden signs, without a camera or world mesh.
+    private void Chest(float w, bool open)
+    {
+        float lid = open ? 116 : 66;
+        Plate(w,55,24,Ink,lid);
+        Plate(w-9,46,18,open ? Walnut : Rust,lid);
+        Plate(w-15,35,12,open ? Ink : Walnut,lid);
+        Box(-w+26,lid+31,w-26,lid+38,Edge);
+        if (open)
+        {
+            // Coins rise above the lip of the box.
+            for (int i = -4; i <= 4; ++i)
+            {
+                float x = i*35, y = 34+(4-Mathf.Abs(i))*10+(i%2)*9;
+                Plate(27,26,14,Rust,y,x);
+                Plate(23,22,12,Gold,y,x);
+                Box(x-5,y-12,x+5,y+12,Cream);
+            }
+        }
+        Plate(w,76,14,Ink,-55);
+        Plate(w-9,66,10,Walnut,-55);
+        for (int i=0; i<3; i++)
+            Box(-w+15,-113+i*41,w-15,-78+i*41,i==1 ? Rust : new Color32(121,55,26,255));
+        foreach (int side in new[] {-1,1})
+        {
+            float x = side*(w-49);
+            Box(x-20,lid-43,x+20,lid+43,Edge);
+            Box(x-20,-122,x+20,9,Edge);
+            Box(x-15,-122,x-9,8,Gold);
+            Stud(x,lid+19);
+            Stud(x,-96);
+            Stud(x,-20);
+        }
+        Box(-w+3,3,w-3,14,Gold);
+        Plate(54,53,17,Ink,-40);
+        Plate(47,46,13,Gold,-40);
+        Star(0,-40,36,Ink);
+    }
+
     private int Vert(float x,float y,Color32 c)
     {
         int i = _mesh.currentVertCount;
@@ -136,12 +181,12 @@ public sealed class WesternPanel : MaskableGraphic
         _mesh.AddTriangle(i,i+2,i+3);
     }
 
-    private void Plate(float w,float h,float cut,Color32 tint,float y=0)
+    private void Plate(float w,float h,float cut,Color32 tint,float y=0,float x=0)
     {
-        Box(-w+cut,y-h,w-cut,y+h,tint);
+        Box(x-w+cut,y-h,x+w-cut,y+h,tint);
         for(int s=-1;s<=1;s+=2)
         {
-            float inner=s*(w-cut), outer=s*w;
+            float inner=x+s*(w-cut), outer=x+s*w;
             Box(inner,y-h+cut,outer,y+h-cut,tint);
             Tri(inner,y-h,outer,y-h+cut,inner,y-h+cut,tint);
             Tri(inner,y+h,outer,y+h-cut,inner,y+h-cut,tint);

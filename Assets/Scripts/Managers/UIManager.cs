@@ -18,6 +18,9 @@ namespace Managers
         #region Injected Variables
         [Inject] private CoreGameSignals _coreGameSignals { get; set; }
         [Inject] private UISignals _uISignals { get; set; }
+        [Inject] private BountyService _bounties { get; set; }
+        [Inject] private AudioSignals _audio { get; set; }
+        private BountyBoard _board;
         #endregion
         #region Public Variables
         #region Array struct
@@ -50,6 +53,13 @@ namespace Managers
         private void Awake()
         {
             Init();
+        }
+
+        private void Start()
+        {
+            var start = uiPanelController.Panel(UIPanels.StartPanel);
+            _board = GetComponent<BountyBoard>();
+            _board.Setup(this, start, levelPanelController.TitleFont, _bounties, _coreGameSignals, _uISignals, _audio);
         }
 
         private void Init()
@@ -116,15 +126,21 @@ namespace Managers
         private void OnLevelFailed()
         {
             _uISignals.onClosePanel?.Invoke(UIPanels.LevelPanel);
-            _uISignals.onOpenPanel?.Invoke(UIPanels.FailPanel);
+            if (_bounties.InHunt) _board.Finish(false);
+            else _board.CampaignResult(false);
             //gameOverPanelController.ShowThePanel();
         }
 
         private void OnLevelSuccessful()
         {
             _uISignals.onClosePanel?.Invoke(UIPanels.LevelPanel);
-            _uISignals.onOpenPanel?.Invoke(UIPanels.WinPanel);
+            if (_bounties.InHunt) _board.Finish(true);
+            else _board.CampaignResult(true);
         }
+
+        internal bool InTown => uiPanelController.Panel(UIPanels.StartPanel).GetComponent<CanvasGroup>().blocksRaycasts
+            && !uiPanelController.Panel(UIPanels.StorePanel).GetComponent<CanvasGroup>().blocksRaycasts
+            && !uiPanelController.Panel(UIPanels.OptionsPanel).GetComponent<CanvasGroup>().blocksRaycasts;
 
         public void Play()
         {
@@ -142,6 +158,11 @@ namespace Managers
 
         public void RestartLevel()
         {
+            if (_bounties.InHunt)
+            {
+                _board.RestartHunt();
+                return;
+            }
             _coreGameSignals.onRestart?.Invoke();
             _uISignals.onClosePanel?.Invoke(UIPanels.FailPanel);
             _uISignals.onClosePanel?.Invoke(UIPanels.LevelPanel);

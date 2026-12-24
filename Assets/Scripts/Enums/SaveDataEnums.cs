@@ -13,4 +13,12 @@ public enum SaveDataEnums
 
     Music,
     GraphicsQuality,
+    BountyClaims,
+    BountyWins,
+    // Preserve serialized IDs from previous versions.
+    BountyWeek = 11,
+    BountyWeekWins,
+    LegendaryClaim,
+    LegendaryHats,
+    BountySchedule = 16,
 }

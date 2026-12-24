@@ -31,6 +31,13 @@ public class MoneyPanelController : MonoBehaviour
     {
         _scoreSignals.onAmountChanged += ChangeAmount;
         _scoreSignals.onGetMoney += GetMoneyAmount;
+        _scoreSignals.onBalanceSaved += DisplayBalance;
+    }
+
+    private void DisplayBalance(int balance)
+    {
+        _currentMoney = balance;
+        UpdateText();
     }
 
     private void UpdateText()

@@ -16,6 +16,8 @@ public class LevelPanelController : MonoBehaviour
     #region Self Variables
     #region Inject Variables
     [Inject] private LevelSignals LevelSignals { get; set; }
+    [Inject] private BountyService Bounties { get; set; }
+    public TMP_FontAsset TitleFont => levelText.font;
     [Inject] private PlayerSignals Player { get; set; }
     private RevolverCylinder _cylinder;
     private TextMeshProUGUI _ammo;
@@ -46,7 +48,7 @@ public class LevelPanelController : MonoBehaviour
         rect.sizeDelta = new Vector2(164, 164);
         _ammo = Label("Rounds", rect, 43, new Vector2(0, -121));
         // Keep the reward visible when the gameplay panel fades on a final headshot.
-        _precision = Label("Precision reward", transform.parent, 82, new Vector2(0, 365));
+        _precision = Label("Precision reward", transform.parent, 82, new Vector2(0, 314));
         _precision.rectTransform.localRotation = Quaternion.Euler(0, 0, 5);
         _precision.alpha = 0;
     }
@@ -92,6 +94,7 @@ public class LevelPanelController : MonoBehaviour
     {
         ClearReward();
         _precision.SetText("<color=#FFCA46>HEADSHOT!</color>\n<size=60%>+{0} COINS</size>", bonus);
+        if (bonus == 0) _precision.text = "<color=#FFCA46>HEADSHOT!</color>";
         _precision.alpha = 1;
         _precision.rectTransform.localScale = Vector3.one * .65f;
         _callout = DOTween.Sequence().SetUpdate(true)
@@ -124,7 +127,7 @@ public class LevelPanelController : MonoBehaviour
 
     private void UpdateText()
     {
-        levelText.text = "Level " + LevelSignals.onGetLevelId();
+        levelText.text = Bounties.InHunt ? "" : "Level " + LevelSignals.onGetLevelId();
     }
 
     public void OnRestartLevel()

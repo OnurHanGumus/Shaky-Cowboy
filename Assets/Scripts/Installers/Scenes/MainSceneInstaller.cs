@@ -45,12 +45,14 @@ namespace Installers.Scenes
             Container.Bind<InputSignals>().AsSingle();
             Container.Bind<UISignals>().AsSingle();
             Container.Bind<ScoreSignals>().AsSingle();
+            Container.Bind<BountyService>().AsSingle();
             Container.Bind<SaveSignals>().AsSingle();
             Container.Bind<PoolSignals>().AsSingle();
             Container.Bind<AudioSignals>().AsSingle();
             Container.Bind<PlayerSignals>().AsSingle();
             Container.Bind<RevolverSignals>().AsSingle();
 
+            Container.Bind<GameSaves>().AsSingle();
             Container.Bind<LoadGameDataCommand>().AsSingle();
             Container.Bind<SaveGameCommand>().AsSingle();
             Container.Bind<EnumCastCommand>().AsSingle();

@@ -13,6 +13,7 @@ namespace Controllers
         #region Serialized Variables
 
         [SerializeField] private List<CanvasGroup> panels;
+        public Transform Panel(UIPanels panel) => panels[(int)panel].transform;
 
         #endregion
 

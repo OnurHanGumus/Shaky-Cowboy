@@ -64,12 +64,11 @@ class PlayerHealthController : MonoBehaviour
 
     public void OnHitted(float value, StickmanBodyPartEnums bodyPart)
     {
-        CurrentHealth -= value;
-
-        if (_isLevelSuccessful)
+        if (_isLevelSuccessful || CurrentHealth <= 0)
         {
             return;
         }
+        CurrentHealth -= value;
         if (CurrentHealth <= 0)
         {
             PlayerSignals.onDie?.Invoke(bodyPart);
