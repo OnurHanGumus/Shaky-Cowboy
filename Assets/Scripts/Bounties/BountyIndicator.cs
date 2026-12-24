@@ -26,7 +26,6 @@ public sealed class BountyIndicator : MaskableGraphic
 
     internal void Refresh()
     {
-        if (!_service.Unlocked) return;
         _ready = 0;
         for (int i = 0; i < BountyContract.Count; ++i)
         {

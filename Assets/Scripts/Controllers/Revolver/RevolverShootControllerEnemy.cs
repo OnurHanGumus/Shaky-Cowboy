@@ -20,18 +20,7 @@ public class RevolverShootControllerEnemy: RevolverShootControllerAbs, IGun
     #region Private Variables
     #endregion
     #region Properties
-    internal float ShotScale { get; set; } = 1f;
-
-    internal void PrepareBossGun(bool burst)
-    {
-        // Leave the face and attack tells visible even during repeated close bursts.
-        var smoke = smokeParicle.main;
-        smoke.startSizeMultiplier *= .5f;
-        smoke.startLifetimeMultiplier *= .55f;
-        smoke.startSpeedMultiplier *= .4f;
-        if (burst) CurrentBulletCount = AmmoCapacity = 6;
-    }
-    protected override float DamageMultiplier => _settings.DamageMultiplier * ShotScale;
+    protected override float DamageMultiplier => _settings.DamageMultiplier;
     #endregion
     #endregion
     #region Event Subscription

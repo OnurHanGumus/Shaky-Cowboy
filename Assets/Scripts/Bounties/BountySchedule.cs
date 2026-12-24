@@ -1,14 +1,12 @@
 using System;
 using UnityEngine;
 
-// One cumulative counter avoids transferring or spending kills when a poster unlocks.
-// Revealing a poster makes its slice of that counter visible, even after an offline gap.
 [Serializable]
 internal sealed class BountySchedule
 {
     [SerializeField] private BountyContract[] posters;
-    [SerializeField] private int kills, paid;
-    [SerializeField] private int shown, announced, reviewed;
+    [SerializeField] private int paid;
+    [SerializeField] private int shown, reviewed;
     [SerializeField] private bool legacyLegend;
     internal BountyContract this[int slot] => posters[slot];
     internal int Week => posters[0].Week;
@@ -17,37 +15,18 @@ internal sealed class BountySchedule
     // The first three bits belong to the posters. Earlier saves have the fourth bit clear.
     internal const int CleanupBit = 1 << BountyContract.Count;
     internal bool CleanupAvailable => Wins == BountyContract.Count && (paid & CleanupBit) == 0;
-    internal int Banked => Mathf.Max(0, kills - VisibleCapacity);
-    internal bool CanBank => kills < Capacity && kills >= VisibleCapacity;
-    internal BountyContract Tracking
-    {
-        get
-        {
-            foreach (var poster in posters)
-                if (State(poster) == PosterState.Tracking) return poster;
-            return null;
-        }
-    }
 
     internal BountyContract PendingNotice()
     {
         foreach (var poster in posters)
         {
-            if (poster.Level == 0) continue;
-            int bit = 1 << poster.Slot;
-            if ((paid & bit) != 0) continue;
-            if (State(poster) == PosterState.Ready && (announced & bit) == 0) return poster;
-            if ((shown & bit) == 0) return poster;
+            if (State(poster) == PosterState.Ready && (shown & (1 << poster.Slot)) == 0)
+                return poster;
         }
         return null;
     }
 
-    internal void Presented(BountyContract poster)
-    {
-        int bit = 1 << poster.Slot;
-        shown |= bit;
-        if (State(poster) == PosterState.Ready) announced |= bit;
-    }
+    internal void Presented(BountyContract poster) => shown |= 1 << poster.Slot;
 
     private int VisibleMask
     {
@@ -63,17 +42,6 @@ internal sealed class BountySchedule
     internal bool Unread => (VisibleMask & ~(reviewed | paid)) != 0;
     internal void Review() => reviewed |= VisibleMask;
     internal int PaidMask { get => paid; set => paid = value; }
-    private int Capacity => Before(legacyLegend ? 2 : 3);
-    private int VisibleCapacity
-    {
-        get
-        {
-            int total = 0;
-            foreach (var poster in posters)
-                if (poster.Level > 0 && !(legacyLegend && poster.Legendary)) total += poster.GangSize;
-            return total;
-        }
-    }
 
     internal BountySchedule(int week, int seed, int previousLegend, bool carry = false, bool alreadyPaid = false)
     {
@@ -104,33 +72,10 @@ internal sealed class BountySchedule
         return changed;
     }
 
-    internal bool AddKill()
-    {
-        if (kills >= Capacity) return false;
-        kills++;
-        return true;
-    }
-
-    private int Before(int slot)
-    {
-        int count = 0;
-        for (int i = 0; i < slot; ++i) count += posters[i].GangSize;
-        return count;
-    }
-
-    internal int Progress(BountyContract offer)
-    {
-        if (offer.Level == 0) return 0;
-        if (legacyLegend && offer.Legendary) return offer.GangSize;
-        return Mathf.Clamp(kills - Before(offer.Slot), 0, offer.GangSize);
-    }
-
     internal PosterState State(BountyContract offer)
     {
         if (offer != posters[offer.Slot]) return PosterState.Expired;
         if ((paid & (1 << offer.Slot)) != 0) return PosterState.Eliminated;
-        if (offer.Level == 0) return PosterState.Unknown;
-        if (Progress(offer) == offer.GangSize) return PosterState.Ready;
-        return kills < Before(offer.Slot) ? PosterState.Waiting : PosterState.Tracking;
+        return offer.Level > 0 ? PosterState.Ready : PosterState.Unknown;
     }
 }

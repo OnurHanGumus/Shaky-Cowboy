@@ -5,7 +5,6 @@ using Signals;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Trim = WesternPanel.Finish;
 
 public sealed partial class BountyBoard : MonoBehaviour
 {
@@ -15,21 +14,17 @@ public sealed partial class BountyBoard : MonoBehaviour
     private AudioSignals _audio;
     private UIManager _ui;
     private BountyView _view;
-    private RectTransform _canvas, _overlay, _content, _line;
-    private TextMeshProUGUI _timer, _tactic;
-    private BountyBoss _boss;
+    private TextMeshProUGUI _timer;
     private float _tick;
-    private bool _finished, _live;
-    private string _lastStatus;
-    private int _lastPhase, _lastBonus;
-    private TextMeshProUGUI _bonus;
+    private bool _finished;
     [SerializeField] private Button entryButton;
     [SerializeField] private BountyBoardPanel panel;
     [SerializeField] private WantedPanel wantedPanel;
+    [SerializeField] private BountyDuelHudPanel duelHud;
     [SerializeField] private BountyPaidPanel bountyPaidPanel;
     [SerializeField] private GotAwayPanel gotAwayPanel;
 
-    internal void Setup(UIManager ui, Transform start, TMP_FontAsset title, BountyService bounties,
+    internal void Setup(UIManager ui, BountyService bounties,
         CoreGameSignals game, UISignals panels, AudioSignals audio)
     {
         _bounties = bounties;
@@ -37,13 +32,12 @@ public sealed partial class BountyBoard : MonoBehaviour
         _panels = panels;
         _audio = audio;
         _ui = ui;
-        _canvas = (RectTransform)start.GetComponentInParent<Canvas>().rootCanvas.transform;
-        var hud = _canvas.GetComponentInChildren<DuelHud>(true);
-        _view = new BountyView(title, hud.numberFont, audio);
+        _view = new BountyView(audio);
         panel.gameObject.SetActive(false);
         HideDuelPanels();
         _view.Connect(wantedPanel.draw, Draw);
-        _view.Connect(gotAwayPanel.retry, () => RestartHunt());
+        _view.Connect(duelHud.board, ReturnToBoard);
+        _view.Connect(gotAwayPanel.retry, RestartHunt);
         _view.Connect(gotAwayPanel.board, ReturnToBoard);
         _view.Connect(bountyPaidPanel.board, ReturnToBoard);
         _view.Connect(bountyPaidPanel.weeklyChest, () =>
@@ -64,6 +58,7 @@ public sealed partial class BountyBoard : MonoBehaviour
     private void HideDuelPanels()
     {
         if (wantedPanel) wantedPanel.gameObject.SetActive(false);
+        if (duelHud) duelHud.gameObject.SetActive(false);
         if (bountyPaidPanel) bountyPaidPanel.gameObject.SetActive(false);
         if (gotAwayPanel) gotAwayPanel.gameObject.SetActive(false);
     }
@@ -72,33 +67,10 @@ public sealed partial class BountyBoard : MonoBehaviour
     {
         StopAllCoroutines();
         HideDuelPanels();
-        if (_notice) _notice.gameObject.SetActive(false);
-        _notice = null;
+        if (newBountyPanel) newBountyPanel.gameObject.SetActive(false);
         _noticeOffer = null;
-        _noticeResult = null;
         if (panel) panel.gameObject.SetActive(false);
-        _timer = _tactic = null;
-        if (_line)
-        {
-            _line.gameObject.SetActive(false);
-            Destroy(_line.gameObject);
-            _line = null;
-        }
-        _boss = null;
-        _live = false;
-        if (!_overlay) return;
-        _overlay.gameObject.SetActive(false);
-        Destroy(_overlay.gameObject);
-    }
-
-    private void Layer(string title)
-    {
-        Clear();
-        _overlay = _view.At(_canvas, title, 0, 0, 0, 0);
-        _overlay.anchorMin = Vector2.zero;
-        _overlay.anchorMax = Vector2.one;
-        _content = _view.At(_overlay, "Layout", 0, 0, 1000, 1620);
-        _content.localScale = Vector3.one * Mathf.Min(1, _canvas.rect.width/1000, _canvas.rect.height/1820);
+        _timer = null;
     }
 
     internal void Open()
@@ -124,7 +96,7 @@ public sealed partial class BountyBoard : MonoBehaviour
         RestartHunt();
     }
 
-    internal void RestartHunt(bool advanceCampaign = false)
+    internal void RestartHunt()
     {
         if (_bounties.Claimed(_bounties.Active) || !_bounties.Current(_bounties.Active))
         {
@@ -133,43 +105,25 @@ public sealed partial class BountyBoard : MonoBehaviour
         }
         _finished = false;
         _panels.onClosePanel(UIPanels.LevelPanel);
-        if (advanceCampaign) _game.onNextLevel();
-        else _game.onRestart();
+        _game.onRestart();
         Clear();
         wantedPanel.Show(_bounties.Active);
-        StartCoroutine(Intro());
+        StartCoroutine(PlayReadySound());
     }
 
-    private IEnumerator Intro()
+    private IEnumerator PlayReadySound()
     {
         yield return new WaitForSecondsRealtime(1.3f);
         _audio.onPlaySound(AudioSoundEnums.ReloadEnd);
-        yield return new WaitForSecondsRealtime(.67f);
-        Draw();
     }
 
     private void Draw()
     {
-        if (_live || _finished || !_bounties.InHunt) return;
-        Layer("Bounty duel");
-        _boss = FindFirstObjectByType<BountyBoss>();
-        _live = true;
-        _lastStatus = null;
-        _lastBonus = -2;
-        var strip = _view.Panel(_content, "Bonus", 0, -541, 626, 79, Trim.Inset);
-        _bonus = _view.Label(strip, "", 0, 0, 585, 32, WesternPanel.Gold);
-        var sign = _view.Panel(_content, "Outlaw", 0, 561, 706, 163, Trim.Inset);
-        _view.Label(sign, _bounties.Active.Name.ToUpperInvariant(), 0, 29, 633, 66, WesternPanel.Cream, true);
-        _tactic = _view.Label(sign, "", 0, -41, 643, 32, WesternPanel.Gold);
-        _view.Button(_content, "BOARD", 357, 770, 237, ReturnToBoard, false);
-        // Keep the sight behind the health badges as well as the objective strip.
-        _line = _view.At(_canvas, "Charge", 0, 0, 0, 4);
-        _line.SetAsFirstSibling();
-        _line.pivot = new Vector2(0,.5f);
-        var line = _line.gameObject.AddComponent<Image>();
-        line.raycastTarget = false;
-        line.color = new Color(1,.15f,.035f,.86f);
+        if (!wantedPanel.isActiveAndEnabled || _finished || !_bounties.InHunt) return;
+        Clear();
+        var boss = FindFirstObjectByType<BountyBoss>();
         _ui.Play();
+        duelHud.Show(_bounties.Active, boss);
     }
 
     private void LateUpdate()
@@ -187,34 +141,6 @@ public sealed partial class BountyBoard : MonoBehaviour
                     left.Days, left.Hours, left.Minutes, left.Seconds);
             }
         }
-        if (!_live || !_boss) return;
-        string status = _boss.Warning ?? _boss.Tactic;
-        var offer = _bounties.Active;
-        int bonus = _boss.BonusLost ? -1 : offer.Goal == HuntGoal.QuickKill ? _boss.SecondsLeft : 1;
-        if (_lastBonus != bonus)
-        {
-            _lastBonus = bonus;
-            _bonus.text = bonus <= 0 ? "BONUS MISSED   /   BASE REWARD ACTIVE" :
-                offer.Goal == HuntGoal.QuickKill ? "WIN IN " + bonus + "s   +" + offer.Bonus :
-                offer.Goal == HuntGoal.Barrel ? "Barrel finish below 35% HP   +" + offer.Bonus : offer.BonusLabel;
-            _bonus.color = bonus <= 0 ? WesternPanel.Cream : WesternPanel.Gold;
-        }
-        if (_lastStatus != status || _lastPhase != _boss.Phase)
-        {
-            _lastStatus = status;
-            _lastPhase = _boss.Phase;
-            _tactic.text = "PHASE " + _lastPhase + "   /   " + status;
-            _tactic.color = _boss.Charging ? new Color32(255,107,74,255) : WesternPanel.Gold;
-        }
-        _line.gameObject.SetActive(_boss.Charging);
-        if (!_boss.Charging) return;
-        var muzzle = _boss.Muzzle;
-        var cam = Camera.main;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, cam.WorldToScreenPoint(muzzle.position), null, out var origin);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, cam.WorldToScreenPoint(muzzle.position + muzzle.forward*7), null, out var end);
-        _line.anchoredPosition = origin;
-        _line.sizeDelta = new Vector2((end-origin).magnitude, 5);
-        _line.localRotation = Quaternion.Euler(0, 0, Vector2.SignedAngle(Vector2.right, end-origin));
     }
 
     internal void Finish(bool won)
@@ -251,10 +177,5 @@ public sealed partial class BountyBoard : MonoBehaviour
         _game.onRestart();
     }
 
-    private void OnDestroy()
-    {
-        RemoveNotices();
-
-        Clear();
-    }
+    private void OnDestroy() => Clear();
 }

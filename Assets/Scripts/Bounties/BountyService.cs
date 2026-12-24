@@ -17,7 +17,6 @@ public sealed class BountyService
 
     public BountyContract Active { get; private set; }
     public bool InHunt => Active != null;
-    public bool Unlocked => _campaignLevel > 5;
     public int DifficultyLevel => Active.Level;
     public int Cleared => _progress.wins;
 
@@ -31,12 +30,7 @@ public sealed class BountyService
     public bool CleanupAvailable => _schedule != null && _schedule.CleanupAvailable;
     internal bool ClockBehind => WeekOf(UtcNow()) < _schedule.Week;
 
-    public int Banked => _schedule.Banked;
-    internal BountyContract Tracking => _schedule?.Tracking;
-    internal bool CanBank => _schedule.CanBank;
     internal bool Unread => _schedule.Unread;
-    internal event Action ScheduleChanged;
-    internal event Action<BountyContract> KillCredited;
     internal BountyContract PendingNotice() => _schedule.PendingNotice();
 
     internal void Presented(BountyContract poster)
@@ -59,7 +53,7 @@ public sealed class BountyService
         _score = score;
         _player = player;
         int Read(SaveDataEnums key) => saves.Load<int>(key);
-        _campaignLevel = Read(SaveDataEnums.Level);
+        _campaignLevel = Mathf.Max(1, Read(SaveDataEnums.Level));
         _progress.wins = Read(SaveDataEnums.BountyWins);
         _progress.hats = Read(SaveDataEnums.LegendaryHats);
 
@@ -86,11 +80,8 @@ public sealed class BountyService
         }
     }
 
-    // Campaign start, the board timer and the kill path all use the same calendar.
     // Keep an in-flight fight attached to its original week until its reward is settled.
-    internal bool Refresh() => UpdateWeek(false);
-
-    private bool UpdateWeek(bool creditKill)
+    internal bool Refresh()
     {
         if (InHunt) return false;
         var now = UtcNow();
@@ -106,37 +97,17 @@ public sealed class BountyService
             _schedule = new BountySchedule(week, Guid.NewGuid().GetHashCode(), previous,
                 first && _legacyWeek == week && _legacyWins >= 3, first && _legacyClaim == week);
         }
-        if (Unlocked && _schedule.Reveal(now, Mathf.Min(_campaignLevel, 100), _player)) changed = true;
-        var credited = creditKill ? Tracking : null;
-        bool added = creditKill && _schedule.AddKill();
+        if (_schedule.Reveal(now, Mathf.Min(_campaignLevel, 100), _player)) changed = true;
         if (first) SaveProgress(_progress, _schedule, null);
-        else if (changed || added) SaveSchedule();
-        if (changed) ScheduleChanged?.Invoke();
-        if (added) KillCredited?.Invoke(credited);
+        else if (changed) SaveSchedule();
         return changed;
     }
 
-    internal void CampaignStarted()
-    {
-        if (!InHunt && Unlocked) Refresh();
-    }
-
-    internal void CampaignUnlocked(int highest)
-    {
-        _campaignLevel = highest;
-        if (highest == 6) Refresh();
-    }
-
-    internal void RecordKill()
-    {
-        if (InHunt || !Unlocked) return;
-        UpdateWeek(true);
-    }
+    internal void CampaignUnlocked(int highest) => _campaignLevel = highest;
 
     private void SaveSchedule() => _saves.Save(SaveDataEnums.BountySchedule, JsonUtility.ToJson(_schedule));
 
     public BountyContract Offer(int slot) => _schedule[slot];
-    public int GangKills(BountyContract offer) => _schedule.Progress(offer);
     public PosterState State(BountyContract offer) => Current(offer) ? _schedule.State(offer) : PosterState.Expired;
     public bool Claimed(BountyContract offer) => _schedule.State(offer) == PosterState.Eliminated;
     // Moving the device clock back never reopens a past week or hides a revealed poster.
@@ -145,7 +116,7 @@ public sealed class BountyService
 
     public bool Begin(BountyContract offer)
     {
-        if (InHunt || !Unlocked) return false;
+        if (InHunt) return false;
         Refresh();
         if (State(offer) != PosterState.Ready) return false;
         Active = offer;

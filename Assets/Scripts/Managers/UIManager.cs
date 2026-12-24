@@ -57,9 +57,8 @@ namespace Managers
 
         private void Start()
         {
-            var start = uiPanelController.Panel(UIPanels.StartPanel);
             _board = GetComponent<BountyBoard>();
-            _board.Setup(this, start, levelPanelController.TitleFont, _bounties, _coreGameSignals, _uISignals, _audio);
+            _board.Setup(this, _bounties, _coreGameSignals, _uISignals, _audio);
         }
 
         private void Init()
@@ -127,7 +126,7 @@ namespace Managers
         {
             _uISignals.onClosePanel?.Invoke(UIPanels.LevelPanel);
             if (_bounties.InHunt) _board.Finish(false);
-            else _board.CampaignResult(false);
+            else _uISignals.onOpenPanel(UIPanels.FailPanel);
             //gameOverPanelController.ShowThePanel();
         }
 
@@ -135,7 +134,7 @@ namespace Managers
         {
             _uISignals.onClosePanel?.Invoke(UIPanels.LevelPanel);
             if (_bounties.InHunt) _board.Finish(true);
-            else _board.CampaignResult(true);
+            else _uISignals.onOpenPanel(UIPanels.WinPanel);
         }
 
         internal bool InTown => uiPanelController.Panel(UIPanels.StartPanel).GetComponent<CanvasGroup>().blocksRaycasts

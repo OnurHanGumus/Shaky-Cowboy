@@ -8,7 +8,9 @@ public abstract class BountyDuelPanel : MonoBehaviour
     [Header("Layout")]
     public RectTransform fit, poster;
     public RawImage portrait;
-    public TextMeshProUGUI difficulty, outlaw, hint, reward;
+    public TextMeshProUGUI difficulty, outlaw, reward;
+    [UnityEngine.Serialization.FormerlySerializedAs("hint")]
+    public TextMeshProUGUI gang;
 
     [Header("Poster text")]
     public string difficultyText = "{difficulty}   /   DEAD OR ALIVE";
@@ -43,7 +45,7 @@ public abstract class BountyDuelPanel : MonoBehaviour
         portrait.texture = Resources.Load<Texture2D>("Bounties/Poster" + offer.Target);
         difficulty.text = difficultyText.Replace("{difficulty}", offer.Difficulty);
         outlaw.text = offer.Name.ToUpperInvariant();
-        hint.text = offer.Hint;
+        gang.text = offer.Gang.ToUpperInvariant();
         reward.text = rewardText.Replace("{coins}", offer.Reward.ToString());
         fit.gameObject.SetActive(true);
         gameObject.SetActive(true);

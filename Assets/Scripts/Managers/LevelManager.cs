@@ -47,7 +47,6 @@ namespace Managers
         private int _currentLevelEnemyCount;
 
         private bool _isPlayerDead = false;
-        private bool _campaignPlaying;
         #endregion
 
         #endregion
@@ -77,7 +76,6 @@ namespace Managers
             CoreGameSignals.onClearActiveLevel += OnClearActiveLevel;
             CoreGameSignals.onNextLevel += OnNextLevel;
             CoreGameSignals.onRestart += OnRestartLevel;
-            CoreGameSignals.onPlay += OnPlay;
             LevelSignals.onGetLevelId += OnGetLevelId;
             LevelSignals.onGetCurrentModdedLevel += OnGetLevelId;
             LevelSignals.onEnemyArrived += OnEnemyArrived;
@@ -93,7 +91,6 @@ namespace Managers
             CoreGameSignals.onClearActiveLevel -= OnClearActiveLevel;
             CoreGameSignals.onNextLevel -= OnNextLevel;
             CoreGameSignals.onRestart -= OnRestartLevel;
-            CoreGameSignals.onPlay -= OnPlay;
             LevelSignals.onGetLevelId -= OnGetLevelId;
             LevelSignals.onGetCurrentModdedLevel -= OnGetLevelId;
             LevelSignals.onEnemyArrived -= OnEnemyArrived;
@@ -128,15 +125,8 @@ namespace Managers
             CoreGameSignals.onRestart?.Invoke();
         }
 
-        private void OnPlay()
-        {
-            _campaignPlaying = !Bounties.InHunt;
-            if (_campaignPlaying) Bounties.CampaignStarted();
-        }
-
         private void OnRestartLevel()
         {
-            _campaignPlaying = false;
             CoreGameSignals.onClearActiveLevel?.Invoke();
             CoreGameSignals.onReset?.Invoke();
             _killedEnemyCount = 0;
@@ -174,12 +164,6 @@ namespace Managers
                 var actor = level.GetComponentInChildren<EnemyManager>();
                 actor.gameObject.AddComponent<BountyBoss>().Setup(Bounties.Active, CoreGameSignals, PlayerSignals, Pools);
             }
-            else if (Bounties.Unlocked)
-            {
-                Bounties.Refresh();
-                foreach (var actor in level.GetComponentsInChildren<EnemyManager>())
-                    actor.gameObject.AddComponent<GangOutfit>().Setup(Bounties);
-            }
             LevelSignals.onLevelLoaded?.Invoke(level);
 
         }
@@ -201,12 +185,9 @@ namespace Managers
                 return;
             }
 
-            // Credit the death itself, including the first enemy of a failed two-enemy duel.
-            if (_campaignPlaying) Bounties.RecordKill();
             ++_killedEnemyCount;
             if (_killedEnemyCount == _currentLevelEnemyCount)
             {
-                _campaignPlaying = false;
                 if (Bounties.InHunt)
                     Bounties.Complete(diedEnemy.GetComponent<BountyBoss>().ObjectiveMet);
                 else if (_currentLevelId == _highestUnlockedLevel)

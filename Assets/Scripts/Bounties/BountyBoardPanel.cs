@@ -11,7 +11,6 @@ public sealed class BountyBoardPanel : MonoBehaviour
     public GameObject board;
     public TextMeshProUGUI timer;
     public BountyPosterSlot[] posters;
-    public GameObject locked;
     public Button back;
 
     [Header("Weekly progress")]
@@ -57,23 +56,19 @@ public sealed class BountyBoardPanel : MonoBehaviour
         chest.SetActive(false);
         board.SetActive(true);
         gameObject.SetActive(true);
-        bool allReady = true;
+        int ready = 0;
         for (int i = 0; i < posters.Length; ++i)
         {
             var offer = service.Offer(i);
-            var state = service.Unlocked ? service.State(offer) : PosterState.Unknown;
-            posters[i].Display(offer, state, service.GangKills(offer), service.Unlocked && allReady && service.CanBank);
-            if (state != PosterState.Ready && state != PosterState.Eliminated) allReady = false;
+            var state = service.State(offer);
+            posters[i].Display(offer, state);
+            if (state == PosterState.Ready) ready++;
         }
 
-        locked.SetActive(!service.Unlocked);
         chestAvailable.SetActive(service.CleanupAvailable);
         progress.SetActive(!service.CleanupAvailable);
         int wins = service.WeeklyWins;
-        int bank = service.Banked;
-        string detail = wins == BountyContract.Count ? "CHEST CLAIMED" :
-            allReady ? (BountyContract.Count - wins) + " READY" :
-            bank + (bank == 1 ? " KILL BANKED" : " KILLS BANKED");
+        string detail = wins == BountyContract.Count ? "CHEST CLAIMED" : ready + " READY";
         tally.text = wins + " / " + BountyContract.Count + " HUNTED    /    " + detail;
     }
 

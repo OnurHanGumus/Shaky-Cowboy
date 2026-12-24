@@ -17,10 +17,7 @@ public sealed class BountyNoticePanel : MonoBehaviour
     [Header("Runtime text")]
     [Tooltip("Use {difficulty} for the bounty difficulty.")]
     public string subtitleText = "{difficulty}   /   WANTED";
-    [Tooltip("Shown before the first kill. Use {goal} for the gang size.")]
-    public string objectiveText = "Defeat {goal} gang members";
-    [Tooltip("Use {kills} for progress and {goal} for the gang size.")]
-    public string progressText = "{kills} / {goal}   GANG KILLS";
+    public string objectiveText = "BONUS   /   {objective}";
     public string rewardText = "{coins} COINS";
 
     private Sequence _intro;
@@ -34,14 +31,13 @@ public sealed class BountyNoticePanel : MonoBehaviour
         fit.localScale = Vector3.one * Mathf.Min(1, bounds.width / fit.sizeDelta.x, bounds.height / fit.sizeDelta.y);
     }
 
-    internal void Show(BountyContract offer, int kills)
+    internal void Show(BountyContract offer)
     {
         portrait.texture = Resources.Load<Texture2D>("Bounties/Poster" + offer.Target);
         subtitle.text = subtitleText.Replace("{difficulty}", offer.Difficulty);
         outlaw.text = offer.Name.ToUpperInvariant();
         gang.text = offer.Gang.ToUpperInvariant();
-        status.text = (kills == 0 ? objectiveText : progressText)
-            .Replace("{kills}", kills.ToString()).Replace("{goal}", offer.GangSize.ToString());
+        status.text = objectiveText.Replace("{objective}", offer.BonusLabel);
         reward.text = rewardText.Replace("{coins}", offer.Reward.ToString());
         gameObject.SetActive(true);
 

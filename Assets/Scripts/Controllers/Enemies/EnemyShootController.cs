@@ -42,20 +42,12 @@ namespace Controllers
             _currentGun = (IGun)gunList[0];
         }
 
-        private void Start()
-        {
-
-        }
-
         public override void OnPlay()
         {
-            if (TryGetComponent(out BountyBoss boss)) boss.Begin();
-            else _ = ShootDelay();
+            _ = ShootDelay();
         }
 
-        internal bool Ready => !_isDied && !_isReloading && _currentGun.CurrentBulletCount > 0;
-
-        internal void Shoot()
+        private void Shoot()
         {
             if (_isReloading || _currentGun.CurrentBulletCount <= 0)
             {
