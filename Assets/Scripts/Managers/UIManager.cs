@@ -169,12 +169,6 @@ namespace Managers
 
         }
 
-        public void PauseButton()
-        {
-            _uISignals.onOpenPanel?.Invoke(UIPanels.PausePanel);
-            Time.timeScale = 0f;
-        }
-
         public void HighScoreButton()
         {
             _uISignals.onClosePanel?.Invoke(UIPanels.StartPanel);

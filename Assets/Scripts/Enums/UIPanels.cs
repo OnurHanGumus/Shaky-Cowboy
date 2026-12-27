@@ -7,7 +7,6 @@ namespace Enums
     {
         StartPanel,
         LevelPanel,
-        PausePanel,
         WinPanel,
         FailPanel,
         OptionsPanel,
