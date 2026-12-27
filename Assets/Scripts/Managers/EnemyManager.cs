@@ -54,6 +54,8 @@ public class EnemyManager : MonoBehaviour
     {
         CoreGameSignals.onPlay += riggingController.OnPlay;
         CoreGameSignals.onPlay += shootController.OnPlay;
+        CoreGameSignals.onLevelFailed += shootController.OnStop;
+        CoreGameSignals.onLevelSuccessful += shootController.OnStop;
         CoreGameSignals.onRestart += OnRestartLevel;
 
         EnemySignals.onReload += OnReload;
@@ -71,6 +73,8 @@ public class EnemyManager : MonoBehaviour
     {
         CoreGameSignals.onPlay -= riggingController.OnPlay;
         CoreGameSignals.onPlay -= shootController.OnPlay;
+        CoreGameSignals.onLevelFailed -= shootController.OnStop;
+        CoreGameSignals.onLevelSuccessful -= shootController.OnStop;
         CoreGameSignals.onRestart -= OnRestartLevel;
 
         EnemySignals.onReload -= OnReload;

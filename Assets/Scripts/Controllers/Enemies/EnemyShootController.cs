@@ -5,7 +5,6 @@ using Zenject;
 using Enums;
 using System;
 using Signals;
-using System.Threading.Tasks;
 using Random = UnityEngine.Random;
 
 namespace Controllers
@@ -44,7 +43,13 @@ namespace Controllers
 
         public override void OnPlay()
         {
-            _ = ShootDelay();
+            StopAllCoroutines();
+            StartCoroutine(ShootDelay());
+        }
+
+        public override void OnStop()
+        {
+            StopAllCoroutines();
         }
 
         private void Shoot()
@@ -66,18 +71,23 @@ namespace Controllers
             AudioSignals.onPlaySound?.Invoke(AudioSoundEnums.Shoot);
         }
 
-        private async Task ShootDelay()
+        private IEnumerator ShootDelay()
         {
-            while (true)
+            var delayRange = _shootDelaySettings.EnemyShootDelayList[(int)_settings.ShootDelayEnum];
+            while (!_isDied && isActiveAndEnabled)
             {
-                await Task.Delay((int)(Random.Range(_shootDelaySettings.EnemyShootDelayList[(int)_settings.ShootDelayEnum].MinDelay, 
-                    _shootDelaySettings.EnemyShootDelayList[(int)_settings.ShootDelayEnum].MaxDelay) * 1000));
-                if (!this || !isActiveAndEnabled || _isDied)
+                yield return new WaitForSeconds(Random.Range(delayRange.MinDelay, delayRange.MaxDelay));
+                if (_isDied || !isActiveAndEnabled)
                 {
-                    break;
+                    yield break;
                 }
                 Shoot();
             }
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
         }
 
         public override void OnReload()
@@ -93,6 +103,7 @@ namespace Controllers
         public override void OnDie(StickmanBodyPartEnums bodyPart)
         {
             _isDied = true;
+            StopAllCoroutines();
         }
     }
 }
