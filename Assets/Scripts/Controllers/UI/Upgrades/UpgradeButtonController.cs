@@ -84,7 +84,8 @@ class UpgradeButtonController : IInitializable
         else
         {
             _model.PriceText.text = "MAX";
-            _model.PriceText.rectTransform.anchoredPosition = new Vector2(0, _model.PriceText.rectTransform.anchoredPosition.y);
+            var priceInset = (RectTransform)_model.PriceText.transform.parent.Find("Price inset");
+            _model.PriceText.rectTransform.anchoredPosition = new Vector2(priceInset.anchoredPosition.x, _model.PriceText.rectTransform.anchoredPosition.y);
             var coin = _model.PriceText.GetComponentInChildren<UnityEngine.UI.Image>();
             if (coin) coin.enabled = false;
             _model.DescriptionText.text = FormatValue(_upgradeSettings.Skills[_model.UpgradeEnum][currentLevel - 1].UpgradeValue);
@@ -94,6 +95,8 @@ class UpgradeButtonController : IInitializable
 
     private string FormatValue(float value)
     {
+        if (_model.UpgradeEnum == UpgradeEnums.FocusUpgrade)
+            return $"{value:0.##}s";
         bool multiplier = _model.UpgradeEnum == UpgradeEnums.ReloadSpeedUpgrade ||
                           _model.UpgradeEnum == UpgradeEnums.DamageMultiplierUpgrade;
         return multiplier ? $"{value:0.##}x" : $"{value:0.##}";

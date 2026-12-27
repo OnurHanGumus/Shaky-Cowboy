@@ -60,3 +60,15 @@ MonoBehaviour:
         UpgradePrices: 1000
       - UpgradeValue: 1.5
         UpgradePrices: 1500
+    - Key: 4
+      Value:
+      - UpgradeValue: 4
+        UpgradePrices: 500
+      - UpgradeValue: 4.6
+        UpgradePrices: 900
+      - UpgradeValue: 5.3
+        UpgradePrices: 1400
+      - UpgradeValue: 6
+        UpgradePrices: 2000
+      - UpgradeValue: 6.8
+        UpgradePrices: 2800

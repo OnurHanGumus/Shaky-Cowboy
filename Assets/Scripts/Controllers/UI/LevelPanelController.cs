@@ -3,6 +3,7 @@ using Signals;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System;
 using Data.UnityObject;
@@ -17,9 +18,12 @@ public class LevelPanelController : MonoBehaviour
     #region Inject Variables
     [Inject] private LevelSignals LevelSignals { get; set; }
     [Inject] private BountyService Bounties { get; set; }
+    [Inject] private CoreGameSignals CoreGameSignals { get; set; }
     public TMP_FontAsset TitleFont => levelText.font;
     [Inject] private PlayerSignals Player { get; set; }
     private RevolverCylinder _cylinder;
+    private BulletTimeMeter _focusMeter;
+    private Button _bulletTimeButton;
     private TextMeshProUGUI _ammo;
     private TextMeshProUGUI _precision;
     private Sequence _callout;
@@ -51,6 +55,20 @@ public class LevelPanelController : MonoBehaviour
         _precision = Label("Precision reward", transform.parent, 82, new Vector2(0, 314));
         _precision.rectTransform.localRotation = Quaternion.Euler(0, 0, 5);
         _precision.alpha = 0;
+
+        var bulletTime = transform.Find("BulletTimeButton");
+        _bulletTimeButton = bulletTime.GetComponent<Button>();
+        var iconRect = _bulletTimeButton.targetGraphic.rectTransform;
+        var meter = new GameObject("Focus meter", typeof(RectTransform), typeof(BulletTimeMeter));
+        _focusMeter = meter.GetComponent<BulletTimeMeter>();
+        _focusMeter.raycastTarget = false;
+        var meterRect = _focusMeter.rectTransform;
+        meterRect.SetParent(bulletTime, false);
+        meterRect.SetAsFirstSibling();
+        meterRect.anchorMin = meterRect.anchorMax = new Vector2(0.5f, 0.5f);
+        meterRect.anchoredPosition = iconRect.anchoredPosition;
+        meterRect.sizeDelta = new Vector2(84f, 84f);
+        bulletTime.GetComponentInChildren<TextMeshProUGUI>().rectTransform.anchoredPosition += Vector2.down * 5f;
     }
 
     private TextMeshProUGUI Label(string title, Transform parent, int size, Vector2 position)
@@ -73,13 +91,21 @@ public class LevelPanelController : MonoBehaviour
     {
         Player.onAmmoChanged += ShowAmmo;
         Player.onHeadshot += ShowHeadshot;
+        CoreGameSignals.onBulletTimeFocusChanged += ShowFocus;
     }
 
     private void OnDisable()
     {
         Player.onAmmoChanged -= ShowAmmo;
         Player.onHeadshot -= ShowHeadshot;
+        CoreGameSignals.onBulletTimeFocusChanged -= ShowFocus;
         ClearReward();
+    }
+
+    private void ShowFocus(CoreGameSignals.FocusState state)
+    {
+        _focusMeter.SetState(state.Fill, state.Threshold, state.IsActive, state.CanActivate, state.Refilled);
+        _bulletTimeButton.interactable = state.IsActive || state.CanActivate;
     }
 
     private void ShowAmmo(int remaining, int capacity, float duration)

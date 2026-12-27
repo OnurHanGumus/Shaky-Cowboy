@@ -9,6 +9,7 @@ namespace Installers.Scenes
     public class MainSceneInstaller : MonoInstaller<MainSceneInstaller>
     {
         private BulletSettings _bulletSettings;
+        private BulletTimeSettings _bulletTimeSettings;
         private TumbleweedSpawnSettings _tumblewoodSpawnSettings;
         private CoreGameSignals _coreGameSignals { get; set; }
         private LevelSignals _levelSignals { get; set; }
@@ -66,6 +67,7 @@ namespace Installers.Scenes
             Container.Bind(typeof(UpgradeControllerBase), typeof(IInitializable)).To<ReloadSpeedUpgradeController>().AsSingle();
             Container.Bind(typeof(UpgradeControllerBase), typeof(IInitializable)).To<MagazineCapacityUpgradeController>().AsSingle();
             Container.Bind(typeof(UpgradeControllerBase), typeof(IInitializable)).To<DamageMultiplierUpgradeController>().AsSingle();
+            Container.Bind(typeof(UpgradeControllerBase), typeof(IInitializable)).To<FocusUpgradeController>().AsSingle();
             Container.Bind(typeof(IInitializable), typeof(IApprovement), typeof(IDisposable)).To<ApproveController>().AsSingle();
         }
 
@@ -73,6 +75,9 @@ namespace Installers.Scenes
         {
             _bulletSettings = Resources.Load<BulletSettings>("Data/MetaData/BulletSettings");
             Container.BindInstance(_bulletSettings).AsSingle();
+
+            _bulletTimeSettings = Resources.Load<BulletTimeSettings>("Data/MetaData/BulletTimeSettings");
+            Container.BindInstance(_bulletTimeSettings).AsSingle();
 
             _tumblewoodSpawnSettings = Resources.Load<TumbleweedSpawnSettings>("Data/MetaData/TumbleweedSpawnSettings");
             Container.BindInstance(_tumblewoodSpawnSettings).AsSingle();

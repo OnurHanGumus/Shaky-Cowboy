@@ -21,4 +21,5 @@ public enum SaveDataEnums
     LegendaryClaim,
     LegendaryHats,
     BountySchedule = 16,
+    FocusUpgrade = 17,
 }

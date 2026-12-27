@@ -7,5 +7,6 @@ public enum UpgradeEnums
     DamageMultiplierUpgrade,
     MagazineCapacityUpgrade,
     ReloadSpeedUpgrade,
+    FocusUpgrade,
     Count,
 }

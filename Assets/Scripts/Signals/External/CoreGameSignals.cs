@@ -18,7 +18,25 @@ public class CoreGameSignals
     public UnityAction<UpgradeEnums> onUpgradePurchasedEnded = delegate { };
     public UnityAction onBulletTimeActivated = delegate { };
     public UnityAction onBulletTimeAnimationCompleted = delegate { };
+    public UnityAction<FocusState> onBulletTimeFocusChanged = delegate { };
     public Func<bool> isBulletTimeActivated = delegate { return false; };
+    public readonly struct FocusState
+    {
+        public readonly float Fill;
+        public readonly float Threshold;
+        public readonly bool IsActive;
+        public readonly bool CanActivate;
+        public readonly bool Refilled;
+
+        public FocusState(float fill, float threshold, bool isActive, bool canActivate, bool refilled)
+        {
+            Fill = fill;
+            Threshold = threshold;
+            IsActive = isActive;
+            CanActivate = canActivate;
+            Refilled = refilled;
+        }
+    }
     public readonly struct InputUpdate
     {
         public readonly Vector3 TerrainPos;
