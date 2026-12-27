@@ -121,9 +121,8 @@ public sealed partial class BountyBoard : MonoBehaviour
     {
         if (!wantedPanel.isActiveAndEnabled || _finished || !_bounties.InHunt) return;
         Clear();
-        var boss = FindFirstObjectByType<BountyBoss>();
         _ui.Play();
-        duelHud.Show(_bounties.Active, boss);
+        duelHud.Show(_bounties.Active);
     }
 
     private void LateUpdate()
@@ -159,7 +158,7 @@ public sealed partial class BountyBoard : MonoBehaviour
         var offer = _bounties.Active;
         _audio.onPlaySound(won ? AudioSoundEnums.Win : AudioSoundEnums.Loose);
         if (won)
-            bountyPaidPanel.Show(offer, _bounties.BonusPaid, _bounties.CleanupAvailable);
+            bountyPaidPanel.Show(offer, _bounties.CleanupAvailable);
         else
             gotAwayPanel.Show(offer, _bounties.Current(offer));
     }

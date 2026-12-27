@@ -20,7 +20,6 @@ namespace Managers
         [Inject] private LoadGameDataCommand _loadCommand { get; set; }
         [Inject] DiContainer Container;
         [Inject] private BountyService Bounties { get; set; }
-        [Inject] private PoolSignals Pools { get; set; }
         #endregion
         #region Public Variables
 
@@ -162,7 +161,7 @@ namespace Managers
             if (Bounties.InHunt)
             {
                 var actor = level.GetComponentInChildren<EnemyManager>();
-                actor.gameObject.AddComponent<BountyBoss>().Setup(Bounties.Active, CoreGameSignals, PlayerSignals, Pools);
+                actor.gameObject.AddComponent<BountyBoss>().Setup(Bounties.Active, CoreGameSignals);
             }
             LevelSignals.onLevelLoaded?.Invoke(level);
 
@@ -189,7 +188,7 @@ namespace Managers
             if (_killedEnemyCount == _currentLevelEnemyCount)
             {
                 if (Bounties.InHunt)
-                    Bounties.Complete(diedEnemy.GetComponent<BountyBoss>().ObjectiveMet);
+                    Bounties.Complete();
                 else if (_currentLevelId == _highestUnlockedLevel)
                 {
                     _highestUnlockedLevel++;

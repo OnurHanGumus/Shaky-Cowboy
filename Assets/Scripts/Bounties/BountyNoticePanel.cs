@@ -12,12 +12,11 @@ public sealed class BountyNoticePanel : MonoBehaviour
 
     [Header("Bounty details")]
     public RawImage portrait;
-    public TextMeshProUGUI subtitle, outlaw, gang, status, reward;
+    public TextMeshProUGUI subtitle, outlaw, gang, reward;
 
     [Header("Runtime text")]
     [Tooltip("Use {difficulty} for the bounty difficulty.")]
     public string subtitleText = "{difficulty}   /   WANTED";
-    public string objectiveText = "BONUS   /   {objective}";
     public string rewardText = "{coins} COINS";
 
     private Sequence _intro;
@@ -37,7 +36,6 @@ public sealed class BountyNoticePanel : MonoBehaviour
         subtitle.text = subtitleText.Replace("{difficulty}", offer.Difficulty);
         outlaw.text = offer.Name.ToUpperInvariant();
         gang.text = offer.Gang.ToUpperInvariant();
-        status.text = objectiveText.Replace("{objective}", offer.BonusLabel);
         reward.text = rewardText.Replace("{coins}", offer.Reward.ToString());
         gameObject.SetActive(true);
 

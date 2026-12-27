@@ -17,14 +17,12 @@ public static class BountyChecks
         Require(!Application.isPlaying && new ES3Settings().location == ES3.Location.File, "run in Edit Mode with file storage");
         string root = Path.GetFullPath(Path.Combine("Temp", "BountyChecks-" + Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(root);
-        var player = Resources.Load<PlayerSettings>("Data/MetaData/PlayerDefaultSettings");
-        Require(player != null, "default loadout");
         try
         {
             Windows();
             int index = 0;
             foreach (string order in new[] { "012", "021", "102", "120", "201", "210" })
-                PlayWeek(Path.Combine(root, order), player, order, index++);
+                PlayWeek(Path.Combine(root, order), order, index++);
             Recovery(Path.Combine(root, "recovery"));
             Debug.Log("Weekly bounties passed 500 schedules, six hunt orders, migration, recovery and calendar checks.");
         }
@@ -44,7 +42,6 @@ public static class BountyChecks
     private static void Windows()
     {
         int previous = -1;
-        int goals = 0;
         for (int i = 0; i < 500; i++)
         {
             int week = 105000 + i;
@@ -58,13 +55,11 @@ public static class BountyChecks
                 double day = (offer.Arrives - start).TotalDays;
                 Require(day >= (slot == 0 ? 0 : slot*2-1) && day < (slot == 2 ? 4.75 : slot*2+1), "arrival");
                 Require(board.State(offer) == PosterState.Unknown, "hidden before reveal");
-                goals |= 1 << (int)offer.Goal;
             }
         }
-        Require(goals == 63, "six objectives");
     }
 
-    private static void PlayWeek(string folder, PlayerSettings player, string order, int test)
+    private static void PlayWeek(string folder, string order, int test)
     {
         const int week = 105600;
         var monday = DateTime.MinValue.AddDays(week * 7);
@@ -78,9 +73,9 @@ public static class BountyChecks
         ES3.Save("GraphicsQuality", "Medium", main);
         ES3.Save("LegendaryHats", 1, main);
         var seed = new BountySchedule(week, test + 100, -1);
-        // Old schedules can have partial gang progress. None of it should gate a hunt.
+        // Old schedules can have partial gang progress or legacy bonus goals. None of it should gate a hunt.
         string old = JsonUtility.ToJson(seed).Insert(1, "\"kills\":2,\"announced\":0,")
-            .Replace("\"slot\":", "\"gangSize\":10,\"reward\":525,\"slot\":");
+            .Replace("\"slot\":", "\"gangSize\":10,\"reward\":525,\"goal\":2,\"slot\":");
         ES3.Save("BountySchedule", old, main);
 
         int wallet = 0;
@@ -89,7 +84,7 @@ public static class BountyChecks
             var files = new GameSaves(folder);
             wallet = files.Load<int>(SaveDataEnums.Money);
             var score = new ScoreSignals { onGetMoney = () => wallet, onBalanceSaved = value => wallet = value };
-            var service = new BountyService(files, score, player) { UtcNow = () => now };
+            var service = new BountyService(files, score) { UtcNow = () => now };
             service.Refresh();
             return service;
         }
@@ -128,10 +123,9 @@ public static class BountyChecks
                 now = monday.AddDays(7);
                 Require(!b.Refresh() && b.InHunt, "rollover during duel");
             }
-            bool bonus = test == 3;
-            b.Complete(bonus);
-            b.Complete(bonus);
-            coins += offer.Reward + (bonus ? offer.Bonus : 0);
+            b.Complete();
+            b.Complete();
+            coins += offer.Reward;
             Require(wallet == coins && b.WeeklyWins == i+1, "single payment");
             b.Leave();
             if (i < 2)
@@ -141,7 +135,7 @@ public static class BountyChecks
             }
         }
 
-        Require(b.CleanupAvailable && (test == 3 || coins == 11821), "cleanup unlocked");
+        Require(b.CleanupAvailable && coins == 11821, "cleanup unlocked");
         if (test < 3)
         {
             b = Load();

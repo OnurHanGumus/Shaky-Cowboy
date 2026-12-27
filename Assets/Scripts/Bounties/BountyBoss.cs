@@ -1,34 +1,18 @@
 using Controllers;
-using Enums;
-using Signals;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The regular enemy handles combat. This component tracks bounty objectives and outfits.
+// The regular enemy handles combat. This component applies bounty stats, outfits and duel bounds.
 public sealed class BountyBoss : MonoBehaviour
 {
-    private BountyContract _offer;
     private CoreGameSignals _game;
-    private EnemyHealthController _health;
     private Material _gear;
-    private int _max;
     private bool _running;
-    private PlayerSignals _player;
-    private bool _blasting;
-    private int _shots, _capacity;
-    private float _drawTime;
-    public bool ObjectiveMet { get; private set; }
-    public bool BonusLost { get; private set; }
-    public int SecondsLeft => Mathf.Max(0, Mathf.CeilToInt(15 - (Time.unscaledTime - _drawTime)));
 
-    internal void Setup(BountyContract offer, CoreGameSignals game, PlayerSignals player, PoolSignals pool)
+    internal void Setup(BountyContract offer, CoreGameSignals game)
     {
-        _player = player;
-        if (offer.Goal == HuntGoal.Barrel) BountyBarrel.Place(transform.parent, this, pool);
-        _offer = offer;
         _game = game;
-        _health = GetComponent<EnemyHealthController>();
-        _max = _health.SetBoss(this, offer.HealthScale);
+        GetComponent<EnemyHealthController>().SetBoss(this, offer.HealthScale);
         _game.onPlay += Begin;
         _game.onLevelFailed += Stop;
         _game.onLevelSuccessful += Stop;
@@ -71,64 +55,13 @@ public sealed class BountyBoss : MonoBehaviour
         renderer.shadowCastingMode = ShadowCastingMode.Off;
     }
 
-    internal float ResolveHit(float damage, StickmanBodyPartEnums part)
-    {
-        if (!_running) return 0;
-        if (damage >= _health.CurrentHealth)
-        {
-            ObjectiveMet = _offer.Goal switch
-            {
-                HuntGoal.Headshot => part == StickmanBodyPartEnums.Head,
-                HuntGoal.Barrel => _blasting,
-                HuntGoal.QuickKill => Time.unscaledTime - _drawTime <= 15,
-                _ => !BonusLost
-            };
-        }
-        return damage;
-    }
+    internal float ResolveHit(float damage) => _running ? damage : 0;
 
-    internal void Blast()
-    {
-        if (!_running) return;
-        _blasting = true;
-        _health.OnHitted(Mathf.Ceil(_max * .35f), StickmanBodyPartEnums.Foots);
-        _blasting = false;
-        if (_health.CurrentHealth > 0) BonusLost = true;
-    }
-
-    private void TookDamage(float damage, StickmanBodyPartEnums part)
-    {
-        if (damage > 0 && _offer.Goal == HuntGoal.Untouched) BonusLost = true;
-    }
-
-    private void UsedSlowMotion()
-    {
-        if (_offer.Goal == HuntGoal.NoSlowMotion) BonusLost = true;
-    }
-
-    private void Fired()
-    {
-        // The last bullet may land after automatic reload has already started.
-        if (_offer.Goal == HuntGoal.OneCylinder && ++_shots > _capacity) BonusLost = true;
-    }
-
-    private void Begin()
-    {
-        if (_running) return;
-        _running = true;
-        _drawTime = Time.unscaledTime;
-        _capacity = FindFirstObjectByType<RevolverShootControllerPlayer>().AmmoCapacity;
-        _player.onHitted += TookDamage;
-        _player.onShoot += Fired;
-        _game.onBulletTimeActivated += UsedSlowMotion;
-    }
+    private void Begin() => _running = true;
 
     private void Stop()
     {
         if (!_running) return;
-        _player.onHitted -= TookDamage;
-        _player.onShoot -= Fired;
-        _game.onBulletTimeActivated -= UsedSlowMotion;
         _running = false;
         // Cancel the enemy's pending shot while the result panel is open.
         if (TryGetComponent(out EnemyShootController shooter)) shooter.enabled = false;

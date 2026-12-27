@@ -60,13 +60,13 @@ internal sealed class BountySchedule
         if (alreadyPaid) paid = 1 << 2;
     }
 
-    internal bool Reveal(DateTime now, int level, PlayerSettings player)
+    internal bool Reveal(DateTime now, int level)
     {
         bool changed = false;
         foreach (var poster in posters)
         {
             if (poster.Level > 0 || (now < poster.Arrives && !(poster.Legendary && legacyLegend))) continue;
-            poster.Reveal(level, player);
+            poster.Reveal(level);
             changed = true;
         }
         return changed;

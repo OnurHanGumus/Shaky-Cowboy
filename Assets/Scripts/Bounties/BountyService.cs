@@ -5,7 +5,6 @@ public sealed class BountyService
 {
     private readonly GameSaves _saves;
     private readonly ScoreSignals _score;
-    private readonly PlayerSettings _player;
     private BountySchedule _schedule;
     private int _campaignLevel;
     private int _legacyWeek, _legacyWins, _legacyClaim;
@@ -19,8 +18,6 @@ public sealed class BountyService
     public bool InHunt => Active != null;
     public int DifficultyLevel => Active.Level;
     public int Cleared => _progress.wins;
-
-    public int BonusPaid { get; private set; }
 
     internal Func<DateTime> UtcNow { get; set; } = () => DateTime.UtcNow;
     // Day zero of the UTC calendar is Monday.
@@ -47,11 +44,10 @@ public sealed class BountyService
     }
     public bool HasHat(int index) => (_progress.hats & (1 << index)) != 0;
 
-    public BountyService(GameSaves saves, ScoreSignals score, PlayerSettings player)
+    public BountyService(GameSaves saves, ScoreSignals score)
     {
         _saves = saves;
         _score = score;
-        _player = player;
         int Read(SaveDataEnums key) => saves.Load<int>(key);
         _campaignLevel = Mathf.Max(1, Read(SaveDataEnums.Level));
         _progress.wins = Read(SaveDataEnums.BountyWins);
@@ -97,7 +93,7 @@ public sealed class BountyService
             _schedule = new BountySchedule(week, Guid.NewGuid().GetHashCode(), previous,
                 first && _legacyWeek == week && _legacyWins >= 3, first && _legacyClaim == week);
         }
-        if (_schedule.Reveal(now, Mathf.Min(_campaignLevel, 100), _player)) changed = true;
+        if (_schedule.Reveal(now, Mathf.Min(_campaignLevel, 100))) changed = true;
         if (first) SaveProgress(_progress, _schedule, null);
         else if (changed) SaveSchedule();
         return changed;
@@ -125,15 +121,14 @@ public sealed class BountyService
 
     public void Leave() => Active = null;
 
-    public void Complete(bool objectiveMet)
+    public void Complete()
     {
         if (!InHunt || Claimed(Active)) return;
         var next = _progress;
-        BonusPaid = objectiveMet ? Active.Bonus : 0;
         if (Active.Legendary) next.hats |= 1 << Active.HatIndex;
         next.wins++;
 
-        Pay(next, Active.Reward + BonusPaid, 1 << Active.Slot);
+        Pay(next, Active.Reward, 1 << Active.Slot);
     }
 
     internal bool ClaimCleanup()

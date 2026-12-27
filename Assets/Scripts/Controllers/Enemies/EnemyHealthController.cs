@@ -14,13 +14,12 @@ class EnemyHealthController : MonoBehaviour
     public float CurrentHealth = 100;
     private BountyBoss _boss;
 
-    internal int SetBoss(BountyBoss boss, float multiplier)
+    internal void SetBoss(BountyBoss boss, float multiplier)
     {
         _boss = boss;
         int hp = Mathf.CeilToInt(_settings.Health * multiplier);
         CurrentHealth = hp;
         healthBarManager.InitHealthValue(hp);
-        return hp;
     }
     [Inject] private EnemySignals EnemySignals { get; set; }
     [Inject] private LevelSignals LevelSignals { get; set; }
@@ -69,7 +68,7 @@ class EnemyHealthController : MonoBehaviour
         {
             return;
         }
-        if (_boss) value = _boss.ResolveHit(value, bodyPart);
+        if (_boss) value = _boss.ResolveHit(value);
         CurrentHealth -= value;
 
         if (CurrentHealth <= 0)

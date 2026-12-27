@@ -16,7 +16,6 @@ public sealed class BountyPosterSlot : MonoBehaviour
     [Header("Hunt")]
     public GameObject ready, paid;
     public RectTransform glow;
-    public TextMeshProUGUI objective;
     public Button hunt;
 
     private BountyContract _offer;
@@ -60,7 +59,6 @@ public sealed class BountyPosterSlot : MonoBehaviour
         paid.SetActive(state == PosterState.Eliminated);
         if (canHunt)
         {
-            objective.text = offer.BonusLabel;
             glow.DOScale(glow.localScale * 1.07f, .8f).SetLoops(-1, LoopType.Yoyo)
                 .SetUpdate(true).SetLink(ready, LinkBehaviour.KillOnDisable);
         }
