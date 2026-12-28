@@ -44,12 +44,14 @@ public sealed class BountyPosterSlot : MonoBehaviour
         bool unknown = state == PosterState.Unknown || state == PosterState.Expired;
         bool canHunt = state == PosterState.Ready;
         _offer = canHunt ? offer : null;
+        gameObject.SetActive(!unknown);
+        if (unknown) return;
+
         card.interactable = hunt.interactable = canHunt;
         card.targetGraphic.raycastTarget = hunt.targetGraphic.raycastTarget = canHunt;
         ready.SetActive(canHunt);
-        hidden.SetActive(unknown);
-        visible.SetActive(!unknown);
-        if (unknown) return;
+        hidden.SetActive(false);
+        visible.SetActive(true);
 
         portrait.texture = Resources.Load<Texture2D>("Bounties/Poster" + offer.Target);
         outlaw.text = offer.Name.ToUpperInvariant();
