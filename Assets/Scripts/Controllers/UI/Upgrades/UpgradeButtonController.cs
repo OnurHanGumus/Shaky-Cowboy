@@ -1,12 +1,8 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Zenject;
 using UnityEngine;
 
-class UpgradeButtonController : IInitializable
+class UpgradeButtonController : IInitializable, IDisposable
 {
     [Inject] protected CoreGameSignals _coreGameSignals { get; set; }
     [Inject] protected UpgradeButtonInternalSignals _internalSignals { get; set; }
@@ -18,17 +14,35 @@ class UpgradeButtonController : IInitializable
     [Inject] private IApprovement _approvement { get; set; }
     [Inject] private PlayerSettings _playerSettings { get; set; }
     [Inject] private AudioSignals _audioSignals { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
 
     private int _upgradeIdTemp = 0;
+
     public void Initialize()
     {
         SubscribeEvents();
         UpdateTexts();
     }
 
+    public void Dispose()
+    {
+        _internalSignals.onButtonClicked -= Upgrade;
+        _scoreSignals.onAmountChanged -= OnMoneyChanged;
+        _scoreSignals.onBalanceSaved -= OnMoneyChanged;
+        _coreGameSignals.onStorePanelClicked -= RefreshAffordability;
+    }
+
     private void SubscribeEvents()
     {
         _internalSignals.onButtonClicked += Upgrade;
+        _scoreSignals.onAmountChanged += OnMoneyChanged;
+        _scoreSignals.onBalanceSaved += OnMoneyChanged;
+        _coreGameSignals.onStorePanelClicked += RefreshAffordability;
+    }
+
+    private void OnMoneyChanged(int _)
+    {
+        RefreshAffordability();
     }
 
     private void Upgrade(int upgradeId) //button
@@ -37,7 +51,7 @@ class UpgradeButtonController : IInitializable
         //if not, checks if player has enough money
         //if he has, lowers money, increases its level and fires onUpgradePurchased signal
         _upgradeIdTemp = upgradeId;
-        int currentLevel =_loadCommand.OnLoadGameData<int>(_model.SaveDataEnum);
+        int currentLevel = _loadCommand.OnLoadGameData<int>(_model.SaveDataEnum);
         if (currentLevel >= _upgradeSettings.Skills[_model.UpgradeEnum].Count)
         {
             return;
@@ -46,13 +60,14 @@ class UpgradeButtonController : IInitializable
         int price = _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel].UpgradePrices;
         if (currentMoney < price)
         {
+            _audioSignals.onPlaySound.Invoke(Enums.AudioSoundEnums.HitReplaceable);
+            _haptic.CheckBeforePlay(HapticEnums.Click);
+            _internalSignals.onUnaffordableClicked.Invoke();
             return;
         }
-        else
-        {
-            _approvement.SetApprovementCondition(price, UpgradeProcess);
-        }
 
+        _audioSignals.onPlaySound.Invoke(Enums.AudioSoundEnums.Click);
+        _approvement.SetApprovementCondition(price, UpgradeProcess);
     }
 
     private void UpgradeProcess()
@@ -65,6 +80,7 @@ class UpgradeButtonController : IInitializable
         _audioSignals.onPlaySound?.Invoke(Enums.AudioSoundEnums.Buy);
 
         UpdateTexts();
+        _internalSignals.onUpgradeSucceeded.Invoke();
     }
 
     private void UpdateTexts()
@@ -91,6 +107,22 @@ class UpgradeButtonController : IInitializable
             _model.DescriptionText.text = FormatValue(_upgradeSettings.Skills[_model.UpgradeEnum][currentLevel - 1].UpgradeValue);
         }
 
+        RefreshAffordability();
+    }
+
+    private void RefreshAffordability()
+    {
+        int currentLevel = _loadCommand.OnLoadGameData<int>(_model.SaveDataEnum);
+        int abilityMaxLevel = _upgradeSettings.Skills[_model.UpgradeEnum].Count;
+        if (currentLevel >= abilityMaxLevel)
+        {
+            _internalSignals.onAffordabilityChanged.Invoke(false, true);
+            return;
+        }
+
+        int price = _upgradeSettings.Skills[_model.UpgradeEnum][currentLevel].UpgradePrices;
+        bool affordable = _scoreSignals.onGetMoney() >= price;
+        _internalSignals.onAffordabilityChanged.Invoke(affordable, false);
     }
 
     private string FormatValue(float value)
