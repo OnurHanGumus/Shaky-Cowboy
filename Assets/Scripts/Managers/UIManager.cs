@@ -152,7 +152,8 @@ namespace Managers
 
         internal bool InTown => uiPanelController.Panel(UIPanels.StartPanel).GetComponent<CanvasGroup>().blocksRaycasts
             && !uiPanelController.Panel(UIPanels.StorePanel).GetComponent<CanvasGroup>().blocksRaycasts
-            && !uiPanelController.Panel(UIPanels.OptionsPanel).GetComponent<CanvasGroup>().blocksRaycasts;
+            && !uiPanelController.Panel(UIPanels.OptionsPanel).GetComponent<CanvasGroup>().blocksRaycasts
+            && !uiPanelController.Panel(UIPanels.SourcesPanel).GetComponent<CanvasGroup>().blocksRaycasts;
 
         public void Play()
         {

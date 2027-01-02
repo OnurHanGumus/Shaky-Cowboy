@@ -11,5 +11,6 @@ namespace Enums
         FailPanel,
         OptionsPanel,
         StorePanel,
+        SourcesPanel,
     }
 }

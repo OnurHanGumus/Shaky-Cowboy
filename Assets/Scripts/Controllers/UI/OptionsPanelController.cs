@@ -26,6 +26,7 @@ public class OptionsPanelController : MonoBehaviour
     [SerializeField] private Button lowQualityButton;
     [SerializeField] private Button mediumQualityButton;
     [SerializeField] private Button highQualityButton;
+    [SerializeField] private Button sourcesButton;
     [SerializeField] private Button privacyOptionsButton;
     #endregion
     #endregion
@@ -49,6 +50,8 @@ public class OptionsPanelController : MonoBehaviour
 
         hapticsToggle.SetIsOnWithoutNotify(_haptic.HapticMode == 1);
         hapticsToggle.onValueChanged.AddListener(OnHapticsValueChanged);
+
+        sourcesButton.onClick.AddListener(OpenSourcesPanel);
 
         privacyOptionsButton.onClick.AddListener(OnPrivacyOptionsClicked);
         RefreshPrivacyOptionsButton(_adConsentManager.IsPrivacyOptionsRequired);
@@ -113,6 +116,13 @@ public class OptionsPanelController : MonoBehaviour
             privacyOptionsButton.interactable = true;
             RefreshPrivacyOptionsButton(_adConsentManager.IsPrivacyOptionsRequired);
         });
+    }
+
+    public void OpenSourcesPanel()
+    {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
+        _uiSignals.onClosePanel.Invoke(UIPanels.OptionsPanel);
+        _uiSignals.onOpenPanel.Invoke(UIPanels.SourcesPanel);
     }
 
     public void CloseOptionsPanel()
