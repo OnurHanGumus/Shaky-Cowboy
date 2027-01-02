@@ -12,6 +12,7 @@ public sealed partial class BountyBoard : MonoBehaviour
     private CoreGameSignals _game;
     private UISignals _panels;
     private AudioSignals _audio;
+    private IHaptic _haptic;
     private UIManager _ui;
     private BountyView _view;
     private TextMeshProUGUI _timer;
@@ -25,14 +26,15 @@ public sealed partial class BountyBoard : MonoBehaviour
     [SerializeField] private GotAwayPanel gotAwayPanel;
 
     internal void Setup(UIManager ui, BountyService bounties,
-        CoreGameSignals game, UISignals panels, AudioSignals audio)
+        CoreGameSignals game, UISignals panels, AudioSignals audio, IHaptic haptic)
     {
         _bounties = bounties;
         _game = game;
         _panels = panels;
         _audio = audio;
+        _haptic = haptic;
         _ui = ui;
-        _view = new BountyView(audio);
+        _view = new BountyView(audio, haptic);
         panel.gameObject.SetActive(false);
         HideDuelPanels();
         _view.Connect(wantedPanel.draw, Draw);
@@ -107,7 +109,7 @@ public sealed partial class BountyBoard : MonoBehaviour
         _panels.onClosePanel(UIPanels.LevelPanel);
         _game.onRestart();
         Clear();
-        wantedPanel.Show(_bounties.Active);
+        wantedPanel.Show(_bounties.Active, () => _haptic.CheckBeforePlay(HapticEnums.BountyPosterDrop));
         StartCoroutine(PlayReadySound());
     }
 
@@ -115,11 +117,13 @@ public sealed partial class BountyBoard : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(1.3f);
         _audio.onPlaySound(AudioSoundEnums.ReloadEnd);
+        _haptic.CheckBeforePlay(HapticEnums.BountyReady);
     }
 
     private void Draw()
     {
         if (!wantedPanel.isActiveAndEnabled || _finished || !_bounties.InHunt) return;
+        _haptic.CheckBeforePlay(HapticEnums.BountyDraw);
         Clear();
         _ui.Play();
         duelHud.Show(_bounties.Active);
@@ -158,9 +162,12 @@ public sealed partial class BountyBoard : MonoBehaviour
         var offer = _bounties.Active;
         _audio.onPlaySound(won ? AudioSoundEnums.Win : AudioSoundEnums.Loose);
         if (won)
-            bountyPaidPanel.Show(offer, _bounties.CleanupAvailable);
+            bountyPaidPanel.Show(offer, _bounties.CleanupAvailable, () => _haptic.CheckBeforePlay(HapticEnums.BountyPaidStamp));
         else
+        {
+            _haptic.CheckBeforePlay(HapticEnums.BountyGotAway);
             gotAwayPanel.Show(offer, _bounties.Current(offer));
+        }
     }
 
     private void ReturnToBoard()

@@ -1,13 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
+using Zenject;
 
 public class HyperLinkController : MonoBehaviour
 {
+    [Inject] private IHaptic _haptic { get; set; }
+
     public void Clicked(string text)
     {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         Application.OpenURL(text);
     }
-
 }

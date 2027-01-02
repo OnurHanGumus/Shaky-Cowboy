@@ -26,6 +26,7 @@ class EnemyHealthController : MonoBehaviour
     [Inject] private ScoreSignals ScoreSignals { get; set; }
     [Inject] private EnemySettings _settings { get; set; }
     [Inject] private EnemyModel _model { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
 
     [SerializeField] private GameObject colliders;
     [SerializeField] private HealthBarManager healthBarManager;
@@ -87,6 +88,7 @@ class EnemyHealthController : MonoBehaviour
         }
 
         CurrentHealth = 0;
+        _haptic.CheckBeforePlay(HapticEnums.EnemyFallKill);
         Die(StickmanBodyPartEnums.Head, FallKillReward);
         ChangeHealthBar();
     }

@@ -61,12 +61,13 @@ class UpgradeButtonController : IInitializable, IDisposable
         if (currentMoney < price)
         {
             _audioSignals.onPlaySound.Invoke(Enums.AudioSoundEnums.HitReplaceable);
-            _haptic.CheckBeforePlay(HapticEnums.Click);
+            _haptic.CheckBeforePlay(HapticEnums.UpgradeUnaffordable);
             _internalSignals.onUnaffordableClicked.Invoke();
             return;
         }
 
         _audioSignals.onPlaySound.Invoke(Enums.AudioSoundEnums.Click);
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         _approvement.SetApprovementCondition(price, UpgradeProcess);
     }
 
@@ -78,6 +79,8 @@ class UpgradeButtonController : IInitializable, IDisposable
         _saveCommand.OnSaveData<int>(_model.SaveDataEnum, ++currentLevel);
         _coreGameSignals.onUpgradePurchased?.Invoke((UpgradeEnums)_upgradeIdTemp, currentLevel);
         _audioSignals.onPlaySound?.Invoke(Enums.AudioSoundEnums.Buy);
+        bool maxed = currentLevel >= _upgradeSettings.Skills[_model.UpgradeEnum].Count;
+        _haptic.CheckBeforePlay(maxed ? HapticEnums.UpgradeMaxed : HapticEnums.UpgradePurchased);
 
         UpdateTexts();
         _internalSignals.onUpgradeSucceeded.Invoke();

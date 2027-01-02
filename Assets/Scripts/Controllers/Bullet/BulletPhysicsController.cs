@@ -14,6 +14,7 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
     #region Inject Variables
     [Inject] private PlayerSignals _playerSignals { get; set; }
     [Inject] private AudioSignals _audioSignals { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
     #endregion
     #region Public Variables
     #endregion
@@ -70,6 +71,7 @@ public class BulletPhysicsController : MonoBehaviour, IPoolType
 
     private void ReplaceableHitted(IReplaceable replaceable)
     {
+        if (_playerShot) _haptic.CheckBeforePlay(HapticEnums.ObstacleHit);
         replaceable.OnShooted(rig.linearVelocity);
         Hitted();
         _audioSignals.onPlaySound?.Invoke(AudioSoundEnums.HitReplaceable);

@@ -22,4 +22,5 @@ public enum SaveDataEnums
     LegendaryHats,
     BountySchedule = 16,
     FocusUpgrade = 17,
+    Haptics = 18,
 }

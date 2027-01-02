@@ -9,6 +9,7 @@ public class ObstaclePhysicsController : MonoBehaviour, IReplaceable
     #region Self Variables
     #region Inject Variables
     [Inject] private PoolSignals _poolSignals { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
     #endregion
     #region Public Variables
     #endregion
@@ -36,6 +37,7 @@ public class ObstaclePhysicsController : MonoBehaviour, IReplaceable
         ++_takenDamage;
         if (_takenDamage >= health)
         {
+            _haptic.CheckBeforePlay(HapticEnums.ObstacleDestroyed);
             _poolSignals.onGetObject(Enums.PoolEnums.ObstacleExplosion, transform.position).SetActive(true);
             transform.parent.gameObject.SetActive(false);
         }

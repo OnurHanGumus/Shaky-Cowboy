@@ -11,20 +11,17 @@ public sealed class DuelHud : MonoBehaviour
     [Inject] private LevelSignals Levels { get; set; }
     [Inject] private CoreGameSignals Game { get; set; }
     public HealthBarManager player;
-    public TMP_FontAsset numberFont;
+    public HealthBadge healthBadgePrefab;
     public TextMeshProUGUI winLevel, failLevel;
     private Camera _camera;
     private RectTransform _canvas;
     private readonly List<Badge> _badges = new List<Badge>();
     private bool _show;
-    private const float Width = 162, Height = 74;
 
     private sealed class Badge
     {
         public HealthBarManager source;
-        public WesternPanel plate;
-        public TextMeshProUGUI hp;
-        public TextMeshProUGUI tag;
+        public HealthBadge view;
         public int current = -1, max;
         public Vector2 anchor;
     }
@@ -84,55 +81,29 @@ public sealed class DuelHud : MonoBehaviour
     {
         if (index == _badges.Count)
         {
-            var go = new GameObject("Health badge", typeof(RectTransform), typeof(WesternPanel));
-            var plate = go.GetComponent<WesternPanel>();
-            plate.finish = WesternPanel.Finish.Health;
-            plate.raycastTarget = false;
-            plate.rectTransform.SetParent(transform, false);
-            plate.rectTransform.SetAsFirstSibling();
-            plate.rectTransform.sizeDelta = new Vector2(Width, Height);
-            _badges.Add(new Badge
-            {
-                plate = plate,
-                tag = Label(plate.transform, -35, 27, WesternPanel.Gold),
-                hp = Label(plate.transform, 36, 33, WesternPanel.Cream)
-            });
+            var view = Instantiate(healthBadgePrefab, transform, false);
+            view.name = healthBadgePrefab.name;
+            view.RectTransform.SetAsFirstSibling();
+            _badges.Add(new Badge { view = view });
         }
         source.HideWorldBar();
         Badge badge = _badges[index];
         badge.source = source;
-        badge.tag.text = title;
-        badge.tag.fontSizeMax = title == "BOSS" ? 22 : 27;
+        badge.view.SetTitle(title, title == "BOSS");
         badge.current = -1;
-    }
-
-    private TextMeshProUGUI Label(Transform parent, float x, float size, Color32 color)
-    {
-        var label = new GameObject("Value", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        label.rectTransform.SetParent(parent, false);
-        label.rectTransform.anchoredPosition = new Vector2(x, 9);
-        label.rectTransform.sizeDelta = new Vector2(74, 44);
-        label.font = numberFont;
-        label.fontStyle = FontStyles.Bold;
-        label.alignment = TextAlignmentOptions.Center;
-        label.enableAutoSizing = true;
-        label.fontSizeMax = size;
-        label.fontSizeMin = 18;
-        label.color = color;
-        label.raycastTarget = false;
-        return label;
     }
 
     private void LateUpdate()
     {
         Rect bounds = _canvas.rect;
-        float limit = bounds.xMax - Width * .5f - 14;
         foreach (var badge in _badges)
         {
             var bar = badge.source;
             bool visible = _show && bar && bar.isActiveAndEnabled && bar.CurrentHealth > 0;
-            if (badge.plate.gameObject.activeSelf != visible) badge.plate.gameObject.SetActive(visible);
+            if (badge.view.gameObject.activeSelf != visible) badge.view.gameObject.SetActive(visible);
             if (!visible) continue;
+            float width = badge.view.RectTransform.rect.width * Mathf.Abs(badge.view.RectTransform.localScale.x);
+            float limit = bounds.xMax - width * .5f - 14;
             Vector3 screen = _camera.WorldToScreenPoint(bar.transform.position);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, screen, null, out badge.anchor);
             badge.anchor.x = Mathf.Clamp(badge.anchor.x, -limit, limit);
@@ -140,23 +111,24 @@ public sealed class DuelHud : MonoBehaviour
             if (bar.CurrentHealth == badge.current && badge.max == bar.MaxHealth) continue;
             badge.current = bar.CurrentHealth;
             badge.max = bar.MaxHealth;
-            badge.hp.SetText("{0}", badge.current);
-            badge.plate.SetHealth((float)badge.current / Mathf.Max(1, badge.max), bar != player);
+            badge.view.SetHealth(badge.current, badge.max, bar != player);
         }
 
         foreach (var badge in _badges)
         {
-            if (!badge.plate.gameObject.activeSelf) continue;
+            if (!badge.view.gameObject.activeSelf) continue;
+            float width = badge.view.RectTransform.rect.width * Mathf.Abs(badge.view.RectTransform.localScale.x);
+            float limit = bounds.xMax - width * .5f - 14;
             Vector2 pos = badge.anchor;
             // Offset the lower enemy's label away from the raised enemy's head.
             foreach (var other in _badges)
             {
-                if (other == badge || !other.plate.gameObject.activeSelf) continue;
+                if (other == badge || !other.view.gameObject.activeSelf) continue;
                 Vector2 gap = other.anchor - pos;
-                if (gap.y > 0 && gap.y < 200 && Mathf.Abs(gap.x) < Width)
-                    pos.x = Mathf.Clamp(other.anchor.x - Width - 8, -limit, limit);
+                if (gap.y > 0 && gap.y < 200 && Mathf.Abs(gap.x) < width)
+                    pos.x = Mathf.Clamp(other.anchor.x - width - 8, -limit, limit);
             }
-            badge.plate.rectTransform.anchoredPosition = pos;
+            badge.view.RectTransform.anchoredPosition = pos;
         }
     }
 }

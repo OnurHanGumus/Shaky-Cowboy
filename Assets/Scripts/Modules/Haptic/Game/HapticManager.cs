@@ -1,44 +1,50 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
-using UnityEngine;
-using RichTap;
-using RichTap.Source;
-using Zenject;
+using Components.Enemies;
+using Controllers;
 using RichTap.Common;
+using RichTap.Source;
+using Signals;
+using UnityEngine;
+using Zenject;
 
-public class HapticManager : IHaptic, Zenject.IInitializable
+public class HapticManager : IHaptic, IInitializable, IDisposable
 {
-    private RichtapPresetEffect _preset = new RichtapPresetEffect();
-    [Inject] HapticSettings _hapticSettings { get; set; }
-    //[Inject] HapticModesSettings _hapticModesSettings { get; set; }
-    [Inject] SaveGameCommand _saveCommand { get; set; }
-    [Inject] LoadGameDataCommand _loadCommand { get; set; }
-    private int _hapticMode = 0;
+    private readonly RichtapPresetEffect _preset = new RichtapPresetEffect();
+    private readonly Dictionary<HapticEnums, float> _lastPlayedTimes = new Dictionary<HapticEnums, float>();
+
+    [Inject] private HapticSettings _hapticSettings { get; set; }
+    [Inject] private SaveGameCommand _saveCommand { get; set; }
+    [Inject] private LoadGameDataCommand _loadCommand { get; set; }
+    [Inject] private PlayerSignals _playerSignals { get; set; }
+    [Inject] private LevelSignals _levelSignals { get; set; }
+    [Inject] private BountyService _bounties { get; set; }
+
+    private int _hapticMode = 1;
+    private int _lastFrame = -1;
+    private int _lastFramePriority = int.MinValue;
+
     public int HapticMode
     {
-        get { return _hapticMode; }
+        get => _hapticMode;
         set
         {
             _hapticMode = value;
-            //_saveCommand.OnSaveData<int>(SaveDataEnums.HapticMode, HapticMode, SaveFileEnums.GameOptions.ToString());
+            _saveCommand.OnSaveData(SaveDataEnums.Haptics, _hapticMode);
+            if (_hapticMode == 0)
+            {
+                _preset.Stop();
+            }
         }
     }
 
-
     public void Play()
     {
-        if (_preset != null)
-        {
-            _preset.Play();
-        }
+        _preset.Play();
     }
 
     public void SetAmplitude(float value)
     {
-        if (_preset == null)
-        {
-            return;
-        }
         _preset.SetAmplitude((int)value);
     }
 
@@ -49,35 +55,104 @@ public class HapticManager : IHaptic, Zenject.IInitializable
 
     public void CheckBeforePlay(HapticEnums hapticEnum)
     {
-        //foreach (var i in _hapticModesSettings.AllowedHaptics[(HapticUiEnums)HapticMode])
-        //{
-        //    if (i == hapticEnum)
-        //    {
-        //        PlayArrangements(hapticEnum);
-        //        break;
-        //    }
-        //}
+        if (_hapticMode == 0)
+        {
+            return;
+        }
 
-        PlayArrangements(hapticEnum);
+        Haptic config = _hapticSettings.HapticDictionary[hapticEnum];
+        float now = Time.unscaledTime;
+        if (config.Cooldown > 0f &&
+            _lastPlayedTimes.TryGetValue(hapticEnum, out float lastPlayed) &&
+            now - lastPlayed < config.Cooldown)
+        {
+            return;
+        }
 
+        int frame = Time.frameCount;
+        if (frame == _lastFrame && config.Priority < _lastFramePriority)
+        {
+            return;
+        }
+
+        _lastFrame = frame;
+        _lastFramePriority = config.Priority;
+        _lastPlayedTimes[hapticEnum] = now;
+        PlayArrangements(config);
     }
 
     public void PlayArrangements(HapticEnums hapticEnum)
     {
-        _preset.SetAmplitude((int)_hapticSettings.HapticDictionary[hapticEnum].Amplitude);
-        _preset.SetPreset(_hapticSettings.HapticDictionary[hapticEnum].Preset);
+        PlayArrangements(_hapticSettings.HapticDictionary[hapticEnum]);
+    }
+
+    private void PlayArrangements(Haptic config)
+    {
+        int amplitude = Mathf.Clamp((int)config.Amplitude, RichtapEffect.MIN_AMPLITUDE, RichtapEffect.MAX_AMPLITUDE);
+        if (config.UseClip)
+        {
+            RichtapClipEffect.BuildEffect(config.Clip, amplitude, config.Frequency, loopCount: 0).Play();
+            return;
+        }
+
+        _preset.SetAmplitude(amplitude);
+        _preset.SetPreset(config.Preset);
         Play();
     }
 
     public void Initialize()
     {
-        //if (_loadCommand.CheckIfKeyInitialized(SaveDataEnums.HapticMode, SaveFileEnums.GameOptions.ToString()))
-        //{
-        //    HapticMode = _loadCommand.OnLoadGameData<int>(SaveDataEnums.HapticMode, SaveFileEnums.GameOptions.ToString());
-        //}
-        //else
-        //{
-        //    HapticMode = 2;
-        //}
+        _hapticMode = _loadCommand.OnLoadGameData<int>(SaveDataEnums.Haptics);
+        _playerSignals.onEnemyShooted += OnEnemyShooted;
+        _playerSignals.onHeadshot += OnHeadshot;
+        _playerSignals.onReload += OnReload;
+        _playerSignals.onReloaded += OnReloaded;
+        _levelSignals.onEnemyDied += OnEnemyDied;
+        _levelSignals.onLastEnemyDied += OnLastEnemyDied;
+    }
+
+    public void Dispose()
+    {
+        _playerSignals.onEnemyShooted -= OnEnemyShooted;
+        _playerSignals.onHeadshot -= OnHeadshot;
+        _playerSignals.onReload -= OnReload;
+        _playerSignals.onReloaded -= OnReloaded;
+        _levelSignals.onEnemyDied -= OnEnemyDied;
+        _levelSignals.onLastEnemyDied -= OnLastEnemyDied;
+    }
+
+    private void OnEnemyShooted(IAttackable target)
+    {
+        if (target is EnemyPhysicsController enemy && enemy.IsLiveHead)
+        {
+            return;
+        }
+
+        CheckBeforePlay(HapticEnums.EnemyBodyHit);
+    }
+
+    private void OnHeadshot(int bonus)
+    {
+        CheckBeforePlay(HapticEnums.EnemyHeadshot);
+    }
+
+    private void OnReload()
+    {
+        CheckBeforePlay(HapticEnums.ReloadStart);
+    }
+
+    private void OnReloaded()
+    {
+        CheckBeforePlay(HapticEnums.ReloadComplete);
+    }
+
+    private void OnEnemyDied(Transform diedEnemy)
+    {
+        CheckBeforePlay(HapticEnums.EnemyKilled);
+    }
+
+    private void OnLastEnemyDied(Transform diedEnemy)
+    {
+        CheckBeforePlay(_bounties.InHunt ? HapticEnums.BossFinalKill : HapticEnums.FinalKill);
     }
 }

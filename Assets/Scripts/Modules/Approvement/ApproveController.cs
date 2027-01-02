@@ -8,6 +8,7 @@ class ApproveController : Zenject.IInitializable, IDisposable ,IApprovement
 {
     [Inject] private ApproveModel _model { get; set; }
     [Inject] private ApprovementInternalSignals _internalSignals { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
     //[Inject] private ButtonClickEffectsCommand _clickCommand { get; set; }
     //[Inject] private TranslateCommand _translateCommand { get; set; }
     //[Inject] private LanguageSignals _languageSignals { get; set; }
@@ -44,6 +45,7 @@ class ApproveController : Zenject.IInitializable, IDisposable ,IApprovement
         _approveAction = null;
         ChangePanelActiveness(isOpen:false);
         if (selection) action?.Invoke();
+        else _haptic.CheckBeforePlay(HapticEnums.Click);
         //_clickCommand.PlayClickEffects(ButtonClickTypeEnums.Both);
     }
 

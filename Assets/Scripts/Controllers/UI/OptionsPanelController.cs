@@ -12,12 +12,14 @@ public class OptionsPanelController : MonoBehaviour
     [Inject] private UISignals _uiSignals { get; set; }
     [Inject] private SaveGameCommand _saveCommand { get; set; }
     [Inject] private LoadGameDataCommand _loadCommand { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
     #endregion
 
     #region Public Variables
     #endregion
     #region SerializeField Variables
     [SerializeField] private Toggle soundToggle;
+    [SerializeField] private Toggle hapticsToggle;
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private Button lowQualityButton;
     [SerializeField] private Button mediumQualityButton;
@@ -31,6 +33,9 @@ public class OptionsPanelController : MonoBehaviour
 
         soundToggle.SetIsOnWithoutNotify(_loadCommand.OnLoadGameData<int>(SaveDataEnums.Music) == 1);
         SetAudioSource();
+
+        hapticsToggle.SetIsOnWithoutNotify(_haptic.HapticMode == 1);
+        hapticsToggle.onValueChanged.AddListener(OnHapticsValueChanged);
     }
 
     private void InitializeQuality()
@@ -54,6 +59,7 @@ public class OptionsPanelController : MonoBehaviour
         QualitySettings.SetQualityLevel(level, true);
         RefreshQualityButtons();
         _saveCommand.OnSaveData(SaveDataEnums.GraphicsQuality, profile);
+        _haptic.CheckBeforePlay(HapticEnums.ToggleSwitch);
     }
 
     private void RefreshQualityButtons()
@@ -68,10 +74,18 @@ public class OptionsPanelController : MonoBehaviour
     {
         _saveCommand.OnSaveData<int>(SaveDataEnums.Music, soundToggle.isOn ? 1 : 0);
         SetAudioSource();
+        _haptic.CheckBeforePlay(HapticEnums.ToggleSwitch);
+    }
+
+    private void OnHapticsValueChanged(bool isOn)
+    {
+        _haptic.HapticMode = isOn ? 1 : 0;
+        if (isOn) _haptic.CheckBeforePlay(HapticEnums.ToggleSwitch);
     }
 
     public void CloseOptionsPanel()
     {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         _uiSignals.onClosePanel?.Invoke(UIPanels.OptionsPanel);
     }
 

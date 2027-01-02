@@ -22,6 +22,7 @@ public class StartPanelController : MonoBehaviour
     [Inject] private CoreGameSignals _coreGameSignals { get; set; }
     [Inject] private UISignals _uiSignals { get; set; }
     [Inject] private GameOptions _gameOptions { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
     private WaitForSeconds _faderStartDelay;
     private WaitForSeconds _faderActiveDuration;
     private WaitForSeconds _fadingProcessDurationDelay;
@@ -41,6 +42,7 @@ public class StartPanelController : MonoBehaviour
 
     public void StorePanelButton()
     {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         _coreGameSignals.onStorePanelClicked?.Invoke();
         StartCoroutine(FadeDelay());
     }

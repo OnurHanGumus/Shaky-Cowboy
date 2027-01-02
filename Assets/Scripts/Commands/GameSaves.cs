@@ -23,6 +23,7 @@ public sealed class GameSaves
         if (!Contains(SaveDataEnums.Level)) Save(SaveDataEnums.Level, 1);
         if (!Contains(SaveDataEnums.Money)) Save(SaveDataEnums.Money, 0);
         if (!Contains(SaveDataEnums.Music)) Save(SaveDataEnums.Music, 1);
+        if (!Contains(SaveDataEnums.Haptics)) Save(SaveDataEnums.Haptics, 1);
         if (!Contains(SaveDataEnums.GraphicsQuality))
             Save(SaveDataEnums.GraphicsQuality, QualitySettings.names[QualitySettings.GetQualityLevel()]);
         if (!Contains(SaveDataEnums.BountyWins)) Save(SaveDataEnums.BountyWins, 0);
@@ -32,7 +33,7 @@ public sealed class GameSaves
 
     private string FileFor(SaveDataEnums key) => key switch
     {
-        SaveDataEnums.Music or SaveDataEnums.GraphicsQuality => _options,
+        SaveDataEnums.Music or SaveDataEnums.GraphicsQuality or SaveDataEnums.Haptics => _options,
         SaveDataEnums.BountySchedule or SaveDataEnums.BountyClaims or SaveDataEnums.BountyWins
             or SaveDataEnums.BountyWeek or SaveDataEnums.BountyWeekWins
             or SaveDataEnums.LegendaryClaim or SaveDataEnums.LegendaryHats => _bounty,

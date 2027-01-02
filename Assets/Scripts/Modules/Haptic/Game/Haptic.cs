@@ -1,13 +1,18 @@
 ﻿using RichTap.Common;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using UnityEngine;
 
 [Serializable]
 public class Haptic
 {
+    public bool UseClip;
+    public RichtapClip Clip;
     public RichtapPreset Preset;
-    public float Amplitude;
+    [Range(RichtapEffect.MIN_AMPLITUDE, RichtapEffect.MAX_AMPLITUDE)]
+    public float Amplitude = RichtapEffect.DEFAULT_AMPLITUDE;
+    [Range(RichtapEffect.MIN_FREQUENCY, RichtapEffect.MAX_FREQUENCY)]
+    public int Frequency;
+    public int Priority;
+    [Min(0f)]
+    public float Cooldown;
 }

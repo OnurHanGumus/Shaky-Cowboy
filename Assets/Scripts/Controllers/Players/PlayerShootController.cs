@@ -18,6 +18,7 @@ namespace Controllers
         [Inject] private PlayerSettings PlayerSettings { get; set; }
         [Inject] private PlayerSignals PlayerSignals { get; set; }
         [Inject] private AudioSignals AudioSignals { get; set; }
+        [Inject] private IHaptic _haptic { get; set; }
         #endregion
         #region Public Variables
         #endregion
@@ -45,8 +46,13 @@ namespace Controllers
 
         public override void OnClicked()
         {
-            if (_isDied || _isReloading || _currentGun.CurrentBulletCount <= 0)
+            if (_isDied)
             {
+                return;
+            }
+            if (_isReloading || _currentGun.CurrentBulletCount <= 0)
+            {
+                _haptic.CheckBeforePlay(HapticEnums.DryFire);
                 return;
             }
             Shoot();

@@ -76,6 +76,12 @@ class PlayerHealthController : MonoBehaviour
             _haptic.CheckBeforePlay(HapticEnums.Die);
 
         }
+        else
+        {
+            _haptic.CheckBeforePlay(bodyPart == StickmanBodyPartEnums.Head
+                ? HapticEnums.PlayerCriticalHit
+                : HapticEnums.PlayerHit);
+        }
 
         ChangeHealthBar();
     }

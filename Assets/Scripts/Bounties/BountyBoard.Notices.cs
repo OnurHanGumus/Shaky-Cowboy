@@ -43,6 +43,7 @@ public sealed partial class BountyBoard
         newBountyPanel.Show(poster);
         _bounties.Presented(poster);
         _audio.onPlaySound?.Invoke(AudioSoundEnums.ReloadEnd);
+        _haptic.CheckBeforePlay(HapticEnums.BountyNotice);
     }
 
     private void HuntNow()

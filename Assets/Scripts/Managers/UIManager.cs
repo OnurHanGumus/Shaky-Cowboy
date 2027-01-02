@@ -5,6 +5,7 @@ using UnityEngine;
 using Data.UnityObject;
 using Data.ValueObject;
 using Zenject;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using System;
@@ -20,6 +21,7 @@ namespace Managers
         [Inject] private UISignals _uISignals { get; set; }
         [Inject] private BountyService _bounties { get; set; }
         [Inject] private AudioSignals _audio { get; set; }
+        [Inject] private IHaptic _haptic { get; set; }
         private BountyBoard _board;
         #endregion
         #region Public Variables
@@ -58,7 +60,7 @@ namespace Managers
         private void Start()
         {
             _board = GetComponent<BountyBoard>();
-            _board.Setup(this, _bounties, _coreGameSignals, _uISignals, _audio);
+            _board.Setup(this, _bounties, _coreGameSignals, _uISignals, _audio, _haptic);
         }
 
         private void Init()
@@ -101,6 +103,7 @@ namespace Managers
 
         private void OnDisable()
         {
+            StopAllCoroutines();
             UnsubscribeEvents();
         }
 
@@ -134,7 +137,17 @@ namespace Managers
         {
             _uISignals.onClosePanel?.Invoke(UIPanels.LevelPanel);
             if (_bounties.InHunt) _board.Finish(true);
-            else _uISignals.onOpenPanel(UIPanels.WinPanel);
+            else
+            {
+                _uISignals.onOpenPanel(UIPanels.WinPanel);
+                StartCoroutine(PlayCampaignWinHaptic());
+            }
+        }
+
+        private IEnumerator PlayCampaignWinHaptic()
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            _haptic.CheckBeforePlay(HapticEnums.CampaignWin);
         }
 
         internal bool InTown => uiPanelController.Panel(UIPanels.StartPanel).GetComponent<CanvasGroup>().blocksRaycasts
@@ -143,6 +156,7 @@ namespace Managers
 
         public void Play()
         {
+            _haptic.CheckBeforePlay(HapticEnums.Click);
             _coreGameSignals.onPlay?.Invoke();
             _uISignals.onClosePanel?.Invoke(UIPanels.StorePanel);
             _uISignals.onClosePanel?.Invoke(UIPanels.StartPanel);
@@ -150,6 +164,8 @@ namespace Managers
 
         public void NextLevel()
         {
+            StopAllCoroutines();
+            _haptic.CheckBeforePlay(HapticEnums.Click);
             _coreGameSignals.onNextLevel?.Invoke();
             _uISignals.onClosePanel?.Invoke(UIPanels.WinPanel);
             _uISignals.onOpenPanel?.Invoke(UIPanels.StartPanel);
@@ -157,6 +173,8 @@ namespace Managers
 
         public void RestartLevel()
         {
+            StopAllCoroutines();
+            _haptic.CheckBeforePlay(HapticEnums.Click);
             if (_bounties.InHunt)
             {
                 _board.RestartHunt();
@@ -171,6 +189,7 @@ namespace Managers
 
         public void HighScoreButton()
         {
+            _haptic.CheckBeforePlay(HapticEnums.Click);
             _uISignals.onClosePanel?.Invoke(UIPanels.StartPanel);
         }
 
@@ -181,12 +200,14 @@ namespace Managers
 
         public void OptionsButton()
         {
+            _haptic.CheckBeforePlay(HapticEnums.Click);
             _uISignals.onOpenPanel?.Invoke(UIPanels.OptionsPanel);
             //Debug.Log("Clicked");
         }
 
         public void StoreButton()
         {
+            _haptic.CheckBeforePlay(HapticEnums.Click);
             if (!_isStorePanelOpened)
             {
                 _uISignals.onOpenPanel?.Invoke(UIPanels.StorePanel);

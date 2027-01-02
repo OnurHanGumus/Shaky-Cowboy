@@ -30,6 +30,7 @@ class StorePanelController : MonoBehaviour
     [Inject] private UISignals _uiSignals { get; set; }
     [Inject] private LevelSignals _levelSignals { get; set; }
     [Inject] private LoadGameDataCommand _loadCommand { get; set; }
+    [Inject] private IHaptic _haptic { get; set; }
     WaitForSeconds _faderActiveDuration;
     WaitForSeconds _fadingProcessDurationDelay;
     [SerializeField] private List<TextMeshProUGUI> levelTexts;
@@ -65,12 +66,19 @@ class StorePanelController : MonoBehaviour
 
     public void CloseButton()
     {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         _coreGameSignals.onStorePanelClosed?.Invoke();
         StartCoroutine(FadeDelay());
-        ActivateUpgrades();
+        ShowUpgradesPanel();
     }
 
     public void ActivateUpgrades()
+    {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
+        ShowUpgradesPanel();
+    }
+
+    private void ShowUpgradesPanel()
     {
         upgradesPanel.DOFade(1,0.2f);
         levelSelectPanel.DOFade(0,0.2f);
@@ -80,6 +88,7 @@ class StorePanelController : MonoBehaviour
 
     public void ActivateLevels()
     {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         upgradesPanel.DOFade(0, 0.2f);
         levelSelectPanel.DOFade(1, 0.2f);
         levelSelectPanel.blocksRaycasts = true;
@@ -100,6 +109,7 @@ class StorePanelController : MonoBehaviour
 
     public void SelectLevel()
     {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
         EventSystem currentEvent = EventSystem.current;
         Debug.Log(currentEvent.currentSelectedGameObject.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text);
         _levelSignals.onPreviousLevelOpened?.Invoke(int.Parse(currentEvent.currentSelectedGameObject.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text));

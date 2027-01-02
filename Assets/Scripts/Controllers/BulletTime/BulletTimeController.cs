@@ -25,6 +25,7 @@ class BulletTimeController : MonoBehaviour
     private bool _inDuel;
     private bool _finishing;
     private bool _wasPaused;
+    private bool _wasReady;
 
     private void OnEnable()
     {
@@ -62,6 +63,7 @@ class BulletTimeController : MonoBehaviour
         _finishing = false;
         _wasPaused = false;
         _focus = _settings.StartingFocus;
+        _wasReady = _focus >= _settings.MinActivationFocus;
         _regenResumeTime = 0f;
         NotifyFocus(false);
     }
@@ -72,8 +74,10 @@ class BulletTimeController : MonoBehaviour
         _inDuel = false;
         _finishing = false;
         _wasPaused = false;
+        _wasReady = false;
         _stopUntil = 0f;
         _focus = _settings.StartingFocus;
+        _wasReady = _focus >= _settings.MinActivationFocus;
         _regenResumeTime = 0f;
         _duelScale = Time.timeScale = 1f;
         _isBulletTimeActivated = false;
@@ -174,7 +178,7 @@ class BulletTimeController : MonoBehaviour
         _isBulletTimeActivated = true;
         Fade(0.15f, 0.42f);
         StartCoroutine(Transition(_settings.BulletTimeTimeScale));
-        _haptic.CheckBeforePlay(HapticEnums.Click);
+        _haptic.CheckBeforePlay(HapticEnums.BulletTimeActivate);
         NotifyFocus(false);
     }
 
@@ -185,13 +189,16 @@ class BulletTimeController : MonoBehaviour
         _regenResumeTime = Time.unscaledTime + _settings.RegenDelayAfterExit;
         Fade(0f, 0f);
         StartCoroutine(Transition(1f));
-        if (depleted) _haptic.CheckBeforePlay(HapticEnums.Click);
+        _haptic.CheckBeforePlay(depleted ? HapticEnums.BulletTimeDepleted : HapticEnums.BulletTimeExit);
         NotifyFocus(false);
     }
 
     private void NotifyFocus(bool refilled)
     {
         bool canActivate = _inDuel && !_finishing && _focus >= _settings.MinActivationFocus;
+        if (!_wasReady && canActivate && !_isBulletTimeActivated)
+            _haptic.CheckBeforePlay(HapticEnums.FocusReady);
+        _wasReady = canActivate;
         _coreGameSignals.onBulletTimeFocusChanged.Invoke(
             new CoreGameSignals.FocusState(_focus, _settings.MinActivationFocus, _isBulletTimeActivated, canActivate, refilled));
     }

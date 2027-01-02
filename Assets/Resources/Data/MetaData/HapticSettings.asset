@@ -16,13 +16,289 @@ MonoBehaviour:
     _serializedList:
     - Key: 0
       Value:
+        UseClip: 1
+        Clip: {fileID: -7002115202950517066, guid: abd4f33e3f53e8a4d96cf0be05c5bfd6, type: 3}
         Preset: 10026
-        Amplitude: 50
+        Amplitude: 260
+        Frequency: 0
+        Priority: 40
+        Cooldown: 0
     - Key: 1
       Value:
-        Preset: 10045
-        Amplitude: 50
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10050
+        Amplitude: 380
+        Frequency: 0
+        Priority: 100
+        Cooldown: 0
     - Key: 2
       Value:
-        Preset: 10001
-        Amplitude: 50
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10003
+        Amplitude: 120
+        Frequency: 0
+        Priority: 10
+        Cooldown: 0.05
+    - Key: 3
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10005
+        Amplitude: 175
+        Frequency: 0
+        Priority: 50
+        Cooldown: 0.04
+    - Key: 4
+      Value:
+        UseClip: 1
+        Clip: {fileID: -7002115202950517066, guid: b3bceaa5b9ea6e94d92bea06da5e2a09, type: 3}
+        Preset: 10036
+        Amplitude: 350
+        Frequency: 0
+        Priority: 85
+        Cooldown: 0
+    - Key: 5
+      Value:
+        UseClip: 1
+        Clip: {fileID: -7002115202950517066, guid: 6b5e18e2730661a4b8cbf0e4b7a1ae8e, type: 3}
+        Preset: 10029
+        Amplitude: 265
+        Frequency: 0
+        Priority: 70
+        Cooldown: 0
+    - Key: 6
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10024
+        Amplitude: 400
+        Frequency: 0
+        Priority: 95
+        Cooldown: 0
+    - Key: 7
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10024
+        Amplitude: 450
+        Frequency: 0
+        Priority: 100
+        Cooldown: 0
+    - Key: 8
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10049
+        Amplitude: 280
+        Frequency: 0
+        Priority: 75
+        Cooldown: 0
+    - Key: 9
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10005
+        Amplitude: 230
+        Frequency: 0
+        Priority: 65
+        Cooldown: 0.05
+    - Key: 10
+      Value:
+        UseClip: 1
+        Clip: {fileID: -7002115202950517066, guid: 6b5e18e2730661a4b8cbf0e4b7a1ae8e, type: 3}
+        Preset: 10024
+        Amplitude: 320
+        Frequency: 0
+        Priority: 80
+        Cooldown: 0
+    - Key: 11
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10009
+        Amplitude: 140
+        Frequency: 0
+        Priority: 25
+        Cooldown: 0
+    - Key: 12
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10002
+        Amplitude: 200
+        Frequency: 0
+        Priority: 35
+        Cooldown: 0
+    - Key: 13
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10003
+        Amplitude: 120
+        Frequency: 0
+        Priority: 20
+        Cooldown: 0.05
+    - Key: 14
+      Value:
+        UseClip: 1
+        Clip: {fileID: -7002115202950517066, guid: 6b5e18e2730661a4b8cbf0e4b7a1ae8e, type: 3}
+        Preset: 10024
+        Amplitude: 260
+        Frequency: 0
+        Priority: 60
+        Cooldown: 0
+    - Key: 15
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10004
+        Amplitude: 100
+        Frequency: 0
+        Priority: 10
+        Cooldown: 0.15
+    - Key: 16
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10008
+        Amplitude: 240
+        Frequency: 0
+        Priority: 45
+        Cooldown: 0
+    - Key: 17
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10003
+        Amplitude: 135
+        Frequency: 0
+        Priority: 30
+        Cooldown: 0
+    - Key: 18
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10023
+        Amplitude: 200
+        Frequency: 0
+        Priority: 55
+        Cooldown: 0
+    - Key: 19
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10004
+        Amplitude: 125
+        Frequency: 0
+        Priority: 15
+        Cooldown: 0.2
+    - Key: 20
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10019
+        Amplitude: 200
+        Frequency: 0
+        Priority: 40
+        Cooldown: 0
+    - Key: 21
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10005
+        Amplitude: 190
+        Frequency: 0
+        Priority: 40
+        Cooldown: 0
+    - Key: 22
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10004
+        Amplitude: 145
+        Frequency: 0
+        Priority: 30
+        Cooldown: 0
+    - Key: 23
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10022
+        Amplitude: 240
+        Frequency: 0
+        Priority: 50
+        Cooldown: 0
+    - Key: 24
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10049
+        Amplitude: 350
+        Frequency: 0
+        Priority: 90
+        Cooldown: 0
+    - Key: 25
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10006
+        Amplitude: 220
+        Frequency: 0
+        Priority: 80
+        Cooldown: 0
+    - Key: 26
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10030
+        Amplitude: 330
+        Frequency: 0
+        Priority: 90
+        Cooldown: 0
+    - Key: 27
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10007
+        Amplitude: 260
+        Frequency: 0
+        Priority: 60
+        Cooldown: 0
+    - Key: 28
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10049
+        Amplitude: 320
+        Frequency: 0
+        Priority: 70
+        Cooldown: 0
+    - Key: 29
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10023
+        Amplitude: 200
+        Frequency: 0
+        Priority: 50
+        Cooldown: 0.1
+    - Key: 30
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10048
+        Amplitude: 300
+        Frequency: 0
+        Priority: 85
+        Cooldown: 0
+    - Key: 31
+      Value:
+        UseClip: 0
+        Clip: {fileID: 0}
+        Preset: 10009
+        Amplitude: 145
+        Frequency: 0
+        Priority: 20
+        Cooldown: 0.05
