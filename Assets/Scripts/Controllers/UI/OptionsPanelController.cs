@@ -13,6 +13,8 @@ public class OptionsPanelController : MonoBehaviour
     [Inject] private SaveGameCommand _saveCommand { get; set; }
     [Inject] private LoadGameDataCommand _loadCommand { get; set; }
     [Inject] private IHaptic _haptic { get; set; }
+    [Inject] private AdConsentManager _adConsentManager { get; set; }
+    [Inject] private AdSignals _adSignals { get; set; }
     #endregion
 
     #region Public Variables
@@ -24,8 +26,19 @@ public class OptionsPanelController : MonoBehaviour
     [SerializeField] private Button lowQualityButton;
     [SerializeField] private Button mediumQualityButton;
     [SerializeField] private Button highQualityButton;
+    [SerializeField] private Button privacyOptionsButton;
     #endregion
     #endregion
+
+    private void OnEnable()
+    {
+        _adSignals.onPrivacyOptionsAvailabilityChanged += RefreshPrivacyOptionsButton;
+    }
+
+    private void OnDisable()
+    {
+        _adSignals.onPrivacyOptionsAvailabilityChanged -= RefreshPrivacyOptionsButton;
+    }
 
     private void Start()
     {
@@ -36,6 +49,9 @@ public class OptionsPanelController : MonoBehaviour
 
         hapticsToggle.SetIsOnWithoutNotify(_haptic.HapticMode == 1);
         hapticsToggle.onValueChanged.AddListener(OnHapticsValueChanged);
+
+        privacyOptionsButton.onClick.AddListener(OnPrivacyOptionsClicked);
+        RefreshPrivacyOptionsButton(_adConsentManager.IsPrivacyOptionsRequired);
     }
 
     private void InitializeQuality()
@@ -81,6 +97,22 @@ public class OptionsPanelController : MonoBehaviour
     {
         _haptic.HapticMode = isOn ? 1 : 0;
         if (isOn) _haptic.CheckBeforePlay(HapticEnums.ToggleSwitch);
+    }
+
+    private void RefreshPrivacyOptionsButton(bool isRequired)
+    {
+        privacyOptionsButton.gameObject.SetActive(isRequired);
+    }
+
+    private void OnPrivacyOptionsClicked()
+    {
+        _haptic.CheckBeforePlay(HapticEnums.Click);
+        privacyOptionsButton.interactable = false;
+        _adConsentManager.ShowPrivacyOptionsForm(_ =>
+        {
+            privacyOptionsButton.interactable = true;
+            RefreshPrivacyOptionsButton(_adConsentManager.IsPrivacyOptionsRequired);
+        });
     }
 
     public void CloseOptionsPanel()

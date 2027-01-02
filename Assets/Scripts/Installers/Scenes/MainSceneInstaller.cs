@@ -52,6 +52,7 @@ namespace Installers.Scenes
             Container.Bind<AudioSignals>().AsSingle();
             Container.Bind<PlayerSignals>().AsSingle();
             Container.Bind<RevolverSignals>().AsSingle();
+            Container.Bind<AdSignals>().AsSingle();
 
             Container.Bind<GameSaves>().AsSingle();
             Container.Bind<LoadGameDataCommand>().AsSingle();
@@ -62,6 +63,7 @@ namespace Installers.Scenes
 
             Container.BindInterfacesAndSelfTo<TumbleweedSpawnManager>().AsSingle();
             Container.BindInterfacesAndSelfTo<HapticManager>().AsSingle();
+            Container.BindInterfacesAndSelfTo<AdConsentManager>().AsSingle();
 
             Container.Bind(typeof(UpgradeControllerBase), typeof(IInitializable)).To<HealthUpgradeController>().AsSingle();
             Container.Bind(typeof(UpgradeControllerBase), typeof(IInitializable)).To<ReloadSpeedUpgradeController>().AsSingle();

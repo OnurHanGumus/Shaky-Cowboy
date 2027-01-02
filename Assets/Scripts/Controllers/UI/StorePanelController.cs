@@ -80,15 +80,24 @@ class StorePanelController : MonoBehaviour
 
     private void ShowUpgradesPanel()
     {
-        upgradesPanel.DOFade(1,0.2f);
-        levelSelectPanel.DOFade(0,0.2f);
+        upgradesPanel.DOKill();
+        levelSelectPanel.DOKill();
+        upgradesPanel.DOFade(1, 0.2f);
         levelSelectPanel.blocksRaycasts = false;
         upgradesPanel.blocksRaycasts = true;
+        if (levelSelectPanel.gameObject.activeSelf)
+        {
+            levelSelectPanel.DOFade(0, 0.2f)
+                .OnComplete(() => levelSelectPanel.gameObject.SetActive(false));
+        }
     }
 
     public void ActivateLevels()
     {
         _haptic.CheckBeforePlay(HapticEnums.Click);
+        upgradesPanel.DOKill();
+        levelSelectPanel.DOKill();
+        levelSelectPanel.gameObject.SetActive(true);
         upgradesPanel.DOFade(0, 0.2f);
         levelSelectPanel.DOFade(1, 0.2f);
         levelSelectPanel.blocksRaycasts = true;

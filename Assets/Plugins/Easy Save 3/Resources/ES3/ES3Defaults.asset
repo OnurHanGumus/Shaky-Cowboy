@@ -43,8 +43,8 @@ MonoBehaviour:
     - CSharpGenerator
     - AYellowpaper.SerializedCollections.Editor
     - Zenject-TestFramework
-    - RichTap.Editor
     - GoogleMobileAds.Editor
+    - RichTap.Editor
     - CSharpGeneratorDemo
     showAdvancedSettings: 0
   addMgrToSceneAutomatically: 0
